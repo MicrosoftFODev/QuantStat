@@ -14,8 +14,10 @@ import type {
 } from './simulationTypes'
 
 import {
+  belowMeanTypeLabel,
   buildEquityAnalytics,
   rsiTypeLabel,
+  runBelowMeanSimulation,
   runDcaSimulation,
   runLumpSumSimulation,
   runRandomSimulation,
@@ -33,6 +35,7 @@ interface CompletedRun {
   random: SimulationResult
   dca: SimulationResult
   rsi: SimulationResult
+  belowMean: SimulationResult
   lumpSum: SimulationResult
 }
 
@@ -364,12 +367,14 @@ function determineWindowSize(
   availableCount: number,
   requestedPurchases: number,
   rsiPeriod: number,
+  belowMeanPeriod: number,
 ): number {
   const minimumRequired =
     Math.max(
       30,
       requestedPurchases * 2,
       rsiPeriod * 3,
+      belowMeanPeriod * 3,
     )
 
   const target =
@@ -751,6 +756,8 @@ export function runMonteCarloSimulation(
       parameters
         .requestedPurchases,
       parameters.rsiPeriod,
+      parameters
+        .belowMeanPeriod,
     )
 
   const availableWindowCount =
@@ -766,6 +773,11 @@ export function runMonteCarloSimulation(
       parameters.rsiType,
     )} < ${parameters.rsiThreshold}`
 
+  const belowMeanName =
+    `${belowMeanTypeLabel(
+      parameters.belowMeanType,
+    )} (${parameters.belowMeanPeriod}) - ${parameters.belowMeanPercent}% below`
+
   const strategyNames:
     Record<
       SimulationStrategyId,
@@ -779,6 +791,9 @@ export function runMonteCarloSimulation(
 
       rsi:
         rsiName,
+
+      belowMean:
+        belowMeanName,
 
       lumpSum:
         'Lump Sum / Buy & Hold',
@@ -859,6 +874,21 @@ export function runMonteCarloSimulation(
         parameters.rsiThreshold,
       )
 
+    const belowMean =
+      runBelowMeanSimulation(
+        runDashboard,
+        parameters
+          .amountPerPurchase,
+        parameters
+          .requestedPurchases,
+        parameters
+          .belowMeanType,
+        parameters
+          .belowMeanPeriod,
+        parameters
+          .belowMeanPercent,
+      )
+
     const lumpSum =
       runLumpSumSimulation(
         runDashboard,
@@ -891,6 +921,13 @@ export function runMonteCarloSimulation(
           rsi,
         ),
 
+        createOutcome(
+          runDashboard,
+          'belowMean',
+          strategyNames
+            .belowMean,
+          belowMean,
+        ),
         createOutcome(
           runDashboard,
           'lumpSum',
@@ -949,6 +986,7 @@ export function runMonteCarloSimulation(
       random,
       dca,
       rsi,
+      belowMean,
       lumpSum,
     })
   }
@@ -964,6 +1002,7 @@ export function runMonteCarloSimulation(
       'random',
       'dca',
       'rsi',
+      'belowMean',
       'lumpSum',
     ]
 
@@ -1021,6 +1060,9 @@ export function runMonteCarloSimulation(
 
     representativeRsi:
       representative.rsi,
+
+    representativeBelowMean:
+      representative.belowMean,
 
     representativeLumpSum:
       representative.lumpSum,

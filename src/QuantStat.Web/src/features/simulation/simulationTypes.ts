@@ -60,16 +60,23 @@ export interface SimulationResult {
 }
 
 
+export type BelowMeanType =
+  | 'rolling'
+  | 'expanding'
+
+
 export type SimulationStrategyId =
   | 'random'
   | 'dca'
   | 'rsi'
+  | 'belowMean'
   | 'lumpSum'
 
 
 export interface MonteCarloParameters {
   runCount: number
   masterSeed: number
+
   amountPerPurchase: number
   requestedPurchases: number
 
@@ -80,6 +87,13 @@ export interface MonteCarloParameters {
 
   rsiPeriod: number
   rsiThreshold: number
+
+  belowMeanType:
+    BelowMeanType
+
+  belowMeanPeriod: number
+
+  belowMeanPercent: number
 }
 
 
@@ -94,14 +108,22 @@ export interface MonteCarloStrategyOutcome {
 
 export interface MonteCarloRun {
   runNumber: number
+
   windowSeed: number
   randomBuySeed: number
+
   windowStartIndex: number
   windowEndIndex: number
+
   windowStartDate: string
   windowEndDate: string
-  outcomes: MonteCarloStrategyOutcome[]
-  winnerIds: SimulationStrategyId[]
+
+  outcomes:
+    MonteCarloStrategyOutcome[]
+
+  winnerIds:
+    SimulationStrategyId[]
+
   winningMargin: number
 }
 
@@ -110,11 +132,14 @@ export interface MonteCarloDistributionSummary {
   mean: number
   median: number
   standardDeviation: number
+
   minimum: number
+
   percentile05: number
   percentile25: number
   percentile75: number
   percentile95: number
+
   maximum: number
 }
 
@@ -122,17 +147,24 @@ export interface MonteCarloDistributionSummary {
 export interface MonteCarloStrategySummary {
   strategyId: SimulationStrategyId
   strategyName: string
+
   wins: number
   ties: number
+
   winRatePercent: number
   tieRatePercent: number
+
   wilsonLowerPercent: number
   wilsonUpperPercent: number
+
   lossProbabilityPercent: number
+
   finalWealth:
     MonteCarloDistributionSummary
+
   returns:
     MonteCarloDistributionSummary
+
   maxDrawdowns:
     MonteCarloDistributionSummary
 }
@@ -140,20 +172,33 @@ export interface MonteCarloStrategySummary {
 
 export interface MonteCarloResult {
   parameters: MonteCarloParameters
+
   windowSize: number
   availableWindowCount: number
-  runs: MonteCarloRun[]
+
+  runs:
+    MonteCarloRun[]
+
   strategySummaries:
     MonteCarloStrategySummary[]
+
   winningMargins:
     MonteCarloDistributionSummary
+
   representativeRunNumber: number
+
   representativeRandom:
     SimulationResult
+
   representativeDca:
     SimulationResult
+
   representativeRsi:
     SimulationResult
+
+  representativeBelowMean:
+    SimulationResult
+
   representativeLumpSum:
     SimulationResult
 }

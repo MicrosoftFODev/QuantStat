@@ -32,6 +32,8 @@ function strategyAccent(
 
     case 'lumpSum':
       return 'from-amber-500 to-orange-400'
+    default:
+      return 'from-slate-500 to-slate-400'
   }
 }
 
@@ -175,7 +177,7 @@ function MonteCarloWinRates({
                         {' outright wins'}
                         {
                           summary.ties > 0
-                            ? ` · ${summary.ties.toLocaleString()} tied-run appearances`
+                            ? ` ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${summary.ties.toLocaleString()} tied-run appearances`
                             : ''
                         }
                       </p>
@@ -198,7 +200,7 @@ function MonteCarloWinRates({
                               .wilsonLowerPercent,
                           )
                         }
-                        {' – '}
+                        {' - '}
                         {
                           percent(
                             summary

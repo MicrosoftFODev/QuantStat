@@ -13,6 +13,12 @@ interface SimulationSetupProps {
   rsiPeriod: number
   rsiThreshold: number
 
+  belowMeanType:
+    | 'rolling'
+    | 'expanding'
+  belowMeanPeriod: number
+  belowMeanPercent: number
+
   seed: number
   availableObservations: number
 
@@ -40,6 +46,20 @@ interface SimulationSetupProps {
   ) => void
 
   onRsiThresholdChange: (
+    value: number,
+  ) => void
+
+  onBelowMeanTypeChange: (
+    value:
+      | 'rolling'
+      | 'expanding',
+  ) => void
+
+  onBelowMeanPeriodChange: (
+    value: number,
+  ) => void
+
+  onBelowMeanPercentChange: (
     value: number,
   ) => void
 
@@ -74,6 +94,9 @@ function SimulationSetup({
   rsiType,
   rsiPeriod,
   rsiThreshold,
+  belowMeanType,
+  belowMeanPeriod,
+  belowMeanPercent,
   seed,
   availableObservations,
   loading,
@@ -84,6 +107,9 @@ function SimulationSetup({
   onRsiTypeChange,
   onRsiPeriodChange,
   onRsiThresholdChange,
+  onBelowMeanTypeChange,
+  onBelowMeanPeriodChange,
+  onBelowMeanPercentChange,
   onSeedChange,
   onGenerateSeed,
   onRunNewSeed,
@@ -233,6 +259,69 @@ function SimulationSetup({
       </div>
 
 
+      <div className="simulation-strategy-controls">
+        <span className="simulation-control-prefix">
+          Below Mean
+        </span>
+
+        <label className="simulation-compact-field">
+          <span>
+            Type
+          </span>
+
+          <select
+            value={belowMeanType}
+            onChange={event =>
+              onBelowMeanTypeChange(
+                event.target.value as
+                  | 'rolling'
+                  | 'expanding',
+              )
+            }
+          >
+            <option value="rolling">
+              Rolling
+            </option>
+
+            <option value="expanding">
+              Expanding
+            </option>
+          </select>
+        </label>
+
+        <label className="simulation-compact-field small">
+          <span>
+            Period
+          </span>
+
+          <NumericInput
+            value={belowMeanPeriod}
+            minimum={1}
+            integer
+            allowNegative={false}
+            onNumericValueChange={
+              onBelowMeanPeriodChange
+            }
+          />
+        </label>
+
+        <label className="simulation-compact-field small">
+          <span>
+            Below by %
+          </span>
+
+          <NumericInput
+            value={belowMeanPercent}
+            minimum={0}
+            maximum={99.99}
+            decimalScale={2}
+            allowNegative={false}
+            onNumericValueChange={
+              onBelowMeanPercentChange
+            }
+          />
+        </label>
+      </div>
       {!parametersValid && (
         <div className="error-banner simulation-setup-message">
           Enter valid investment, purchase, RSI and seed parameters.

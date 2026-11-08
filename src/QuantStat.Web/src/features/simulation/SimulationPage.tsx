@@ -239,6 +239,28 @@ function SimulationPage() {
     useState(35)
 
   const [
+    belowMeanType,
+    setBelowMeanType,
+  ] =
+    useState<
+      'rolling' |
+      'expanding'
+    >('rolling')
+
+  const [
+    belowMeanPeriod,
+    setBelowMeanPeriod,
+  ] =
+    useState(50)
+
+  const [
+    belowMeanPercent,
+    setBelowMeanPercent,
+  ] =
+    useState(0)
+
+
+  const [
     seed,
     setSeed,
   ] =
@@ -373,6 +395,15 @@ function SimulationPage() {
     ) &&
     rsiThreshold >= 0 &&
     rsiThreshold <= 100 &&
+    Number.isInteger(
+      belowMeanPeriod,
+    ) &&
+    belowMeanPeriod > 0 &&
+    Number.isFinite(
+      belowMeanPercent,
+    ) &&
+    belowMeanPercent >= 0 &&
+    belowMeanPercent < 100 &&
     Number.isInteger(seed) &&
     seed >= 0
 
@@ -536,6 +567,9 @@ function SimulationPage() {
               rsiType,
               rsiPeriod,
               rsiThreshold,
+              belowMeanType,
+              belowMeanPeriod,
+              belowMeanPercent,
             },
           )
 
@@ -774,6 +808,19 @@ function SimulationPage() {
         rsiThreshold={
           rsiThreshold
         }
+
+        belowMeanType={
+          belowMeanType
+        }
+
+        belowMeanPeriod={
+          belowMeanPeriod
+        }
+
+        belowMeanPercent={
+          belowMeanPercent
+        }
+
         seed={
           seed
         }
@@ -831,6 +878,38 @@ function SimulationPage() {
             setRsiThreshold(
               value,
             )
+            setMonteCarlo(null)
+            setSimulation(null)
+          }
+        }
+        onBelowMeanTypeChange={
+          value => {
+            setBelowMeanType(
+              value,
+            )
+
+            setMonteCarlo(null)
+            setSimulation(null)
+          }
+        }
+
+        onBelowMeanPeriodChange={
+          value => {
+            setBelowMeanPeriod(
+              value,
+            )
+
+            setMonteCarlo(null)
+            setSimulation(null)
+          }
+        }
+
+        onBelowMeanPercentChange={
+          value => {
+            setBelowMeanPercent(
+              value,
+            )
+
             setMonteCarlo(null)
             setSimulation(null)
           }

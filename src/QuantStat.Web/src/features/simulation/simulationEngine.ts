@@ -3,6 +3,7 @@ import type {
 } from '../../models/market'
 
 import type {
+  BelowMeanType,
   EquityAnalytics,
   EquityPoint,
   SimulationResult,
@@ -719,6 +720,300 @@ export function runRsiSimulation(
   if (!finalPoint) {
     throw new Error(
       'No valid final market price is available for the RSI strategy.',
+    )
+  }
+
+  const finalPrice =
+    finalPoint.price
+
+  const holdingsValue =
+    totalQuantity *
+    finalPrice
+
+  const finalWealth =
+    holdingsValue +
+    unusedCash
+
+  const pnl =
+    finalWealth -
+    startingBudget
+
+  const returnPercent =
+    startingBudget === 0
+      ? 0
+      : pnl /
+        startingBudget *
+        100
+
+  const averageEntryPrice =
+    totalQuantity === 0
+      ? 0
+      : investedCapital /
+        totalQuantity
+
+  return {
+    seed: 0,
+    requestedPurchases,
+    executedPurchases,
+    amountPerPurchase,
+    startingBudget,
+    investedCapital,
+    unusedCash,
+    totalQuantity,
+    averageEntryPrice,
+    finalPrice,
+    holdingsValue,
+    finalWealth,
+    pnl,
+    returnPercent,
+    trades,
+  }
+}
+
+export function belowMeanTypeLabel(
+  meanType: BelowMeanType,
+): string {
+  return meanType === 'expanding'
+    ? 'Expanding mean'
+    : 'Rolling mean'
+}
+
+
+export function runBelowMeanSimulation(
+  dashboard: DashboardResult,
+  amountPerPurchase: number,
+  requestedPurchases: number,
+  meanType: BelowMeanType,
+  meanPeriod: number,
+  belowPercent: number,
+): SimulationResult {
+  if (
+    !Number.isInteger(meanPeriod) ||
+    meanPeriod < 1
+  ) {
+    throw new Error(
+      'The mean period must be a positive integer.',
+    )
+  }
+
+  if (
+    !Number.isFinite(belowPercent) ||
+    belowPercent < 0 ||
+    belowPercent >= 100
+  ) {
+    throw new Error(
+      'The below-mean percentage must be between 0 and 100.',
+    )
+  }
+
+  const points =
+    dashboard.points
+
+  if (points.length < 2) {
+    throw new Error(
+      'At least two completed candles are required for the Buy Below Mean strategy.',
+    )
+  }
+
+  const trades:
+    SimulationTrade[] = []
+
+  let expandingSum = 0
+  let expandingCount = 0
+
+  const rollingPrices:
+    number[] = []
+
+  let rollingSum = 0
+
+  for (
+    let signalIndex = 0;
+    signalIndex <
+      points.length - 1;
+    signalIndex++
+  ) {
+    if (
+      trades.length >=
+      requestedPurchases
+    ) {
+      break
+    }
+
+    const signalPoint =
+      points[signalIndex]
+
+    const signalPrice =
+      signalPoint.price
+
+    if (
+      !Number.isFinite(
+        signalPrice,
+      ) ||
+      signalPrice <= 0
+    ) {
+      continue
+    }
+
+    let meanValue:
+      number | null = null
+
+    if (
+      meanType ===
+      'expanding'
+    ) {
+      expandingSum +=
+        signalPrice
+
+      expandingCount++
+
+      if (
+        expandingCount >=
+        meanPeriod
+      ) {
+        meanValue =
+          expandingSum /
+          expandingCount
+      }
+    }
+    else {
+      rollingPrices.push(
+        signalPrice,
+      )
+
+      rollingSum +=
+        signalPrice
+
+      if (
+        rollingPrices.length >
+        meanPeriod
+      ) {
+        const removed =
+          rollingPrices.shift()
+
+        if (
+          removed !==
+          undefined
+        ) {
+          rollingSum -=
+            removed
+        }
+      }
+
+      if (
+        rollingPrices.length ===
+        meanPeriod
+      ) {
+        meanValue =
+          rollingSum /
+          meanPeriod
+      }
+    }
+
+    if (
+      meanValue === null ||
+      !Number.isFinite(
+        meanValue,
+      ) ||
+      meanValue <= 0
+    ) {
+      continue
+    }
+
+    const threshold =
+      meanValue *
+      (
+        1 -
+        belowPercent /
+          100
+      )
+
+    if (
+      signalPrice >=
+      threshold
+    ) {
+      continue
+    }
+
+    const executionIndex =
+      signalIndex + 1
+
+    const executionPoint =
+      points[executionIndex]
+
+    if (
+      !Number.isFinite(
+        executionPoint.price,
+      ) ||
+      executionPoint.price <= 0
+    ) {
+      continue
+    }
+
+    trades.push({
+      index:
+        executionIndex,
+
+      signalDate:
+        signalPoint.date,
+
+      date:
+        executionPoint.date,
+
+      signalValue:
+        meanValue,
+
+      price:
+        executionPoint.price,
+
+      amount:
+        amountPerPurchase,
+
+      quantity:
+        amountPerPurchase /
+        executionPoint.price,
+    })
+  }
+
+  const startingBudget =
+    amountPerPurchase *
+    requestedPurchases
+
+  const executedPurchases =
+    trades.length
+
+  const investedCapital =
+    amountPerPurchase *
+    executedPurchases
+
+  const unusedCash =
+    startingBudget -
+    investedCapital
+
+  const totalQuantity =
+    trades.reduce(
+      (
+        total,
+        trade,
+      ) =>
+        total +
+        trade.quantity,
+      0,
+    )
+
+  const finalPoint =
+    [...points]
+      .reverse()
+      .find(
+        point =>
+          Number.isFinite(
+            point.price,
+          ) &&
+          point.price > 0,
+      )
+
+  if (!finalPoint) {
+    throw new Error(
+      'No valid final market price is available for the Buy Below Mean strategy.',
     )
   }
 

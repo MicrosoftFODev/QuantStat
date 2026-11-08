@@ -16,6 +16,7 @@ const strategyColors:
     random: '#6c8cff',
     dca: '#22c55e',
     rsi: '#a78bfa',
+    belowMean: '#fb7185',
     lumpSum: '#f59e0b',
   }
 
