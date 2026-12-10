@@ -1,3 +1,4 @@
+using QuantStat.Api.Data.Supabase;
 using QuantStat.Api.Auth;
 using QuantStat.Api.Providers.Alpaca;
 using QuantStat.Core.Abstractions;
@@ -23,6 +24,39 @@ builder.Services.AddMemoryCache(
             250000;
     });
 
+
+builder.Services.AddHttpClient<
+    AlpacaBulkMarketDataClient>(
+    client =>
+    {
+        client.BaseAddress =
+            new UriBuilder(
+                "https",
+                "data.alpaca.markets")
+                .Uri;
+
+        client.Timeout =
+            TimeSpan.FromSeconds(60);
+
+        client.DefaultRequestHeaders
+            .UserAgent
+            .ParseAdd("QuantStat/1.0");
+
+        client.DefaultRequestHeaders
+            .Accept
+            .ParseAdd("application/json");
+
+        string apiKey =
+            Environment.GetEnvironmentVariable("ALPACA_API_KEY")
+            ?? throw new InvalidOperationException("ALPACA_API_KEY is missing.");
+
+        string secretKey =
+            Environment.GetEnvironmentVariable("ALPACA_SECRET_KEY")
+            ?? throw new InvalidOperationException("ALPACA_SECRET_KEY is missing.");
+
+        client.DefaultRequestHeaders.Add("APCA-API-KEY-ID", apiKey);
+        client.DefaultRequestHeaders.Add("APCA-API-SECRET-KEY", secretKey);
+    });
 
 builder.Services.AddHttpClient<
     AlpacaMarketDataProvider>(
@@ -135,6 +169,10 @@ builder.Services.AddCors(
     });
 
 
+builder.Services.AddSingleton<SupabaseConnectionFactory>();
+builder.Services.AddScoped<MarketDataRepository>();
+builder.Services.AddScoped<MarketDataIngestionService>();
+builder.Services.AddScoped<AlpacaAssetUniverseService>();
 var app =
     builder.Build();
 
@@ -144,8 +182,6 @@ app.UseCors(
 
 
 app.MapGoogleAuthEndpoints();
-
-
 app.MapGet(
     "/api/health",
     () =>
@@ -155,10 +191,8 @@ app.MapGet(
                 success = true,
                 service = "QuantStat.Api",
                 provider = "Alpaca",
-                timestamp =
-                    DateTimeOffset.UtcNow
+                timestamp = DateTimeOffset.UtcNow
             }));
-
 
 app.MapGet(
     "/api/asset-classes",
@@ -172,7 +206,6 @@ app.MapGet(
                     name = "Stocks",
                     defaultSymbol = "AAPL"
                 },
-
                 new
                 {
                     id = "crypto",
@@ -180,6 +213,10 @@ app.MapGet(
                     defaultSymbol = "BTC/USD"
                 }
             }));
+
+
+
+
 
 
 app.MapGet(
@@ -623,6 +660,7 @@ app.MapGet(
     });
 
 
+
 app.Run();
 
 
@@ -812,4 +850,3 @@ static IResult ProviderProblem(
         statusCode:
             StatusCodes.Status502BadGateway);
 }
-
