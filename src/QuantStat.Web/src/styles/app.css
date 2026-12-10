@@ -15188,3 +15188,48 @@ html {
             width: 100%;
         }
 }
+/* Historical terminal wealth markers */
+
+.terminal-historical-row {
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.terminal-historical-range {
+    position: relative;
+}
+
+.terminal-historical-marker {
+    position: absolute;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+}
+
+.terminal-historical-values {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+    .terminal-historical-values strong {
+        font-size: 0.9rem;
+    }
+
+    .terminal-historical-values span {
+        color: var(--muted);
+        font-size: 0.75rem;
+    }
+
+@media (max-width: 650px) {
+    .terminal-historical-values {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 3px;
+    }
+}

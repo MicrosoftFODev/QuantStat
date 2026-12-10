@@ -580,6 +580,7 @@ startingBudget = { startingBudget }
 
     < TerminalWealthDistribution
 result = { monteCarlo }
+historicalResults = { historicalResults }
     />
     </>
             )}
