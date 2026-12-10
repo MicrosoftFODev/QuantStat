@@ -29,6 +29,9 @@ import type {
 import StrategyComparison
     from './StrategyComparison'
 
+import StrategyWealthChart
+    from './StrategyWealthChart'
+
 import TerminalWealthDistribution
     from './TerminalWealthDistribution'
 
@@ -138,23 +141,6 @@ function intervalLabel(minutes: number): string {
 }
 
 
-function formatPrice(value: number): string {
-    return new Intl.NumberFormat('en-US', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 4,
-    }).format(value)
-}
-
-
-function formatCurrency(value: number): string {
-    return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        maximumFractionDigits: 2,
-    }).format(value)
-}
-
-
 function SimulationPage() {
     const [selection, setSelection] =
         useState<SimulationSelection>(readSelection)
@@ -195,9 +181,6 @@ function SimulationPage() {
 
     const [historicalResults, setHistoricalResults] =
         useState<HistoricalStrategyResult[]>([])
-
-    const [selectedStrategy, setSelectedStrategy] =
-        useState<SimulationStrategyId>('random')
 
     const monteCarloRunCount = 1000
 
@@ -251,17 +234,10 @@ function SimulationPage() {
         ],
     )
 
-    const selectedHistory = historicalResults.find(
-        item => item.strategy === selectedStrategy,
-    ) ?? null
-
-
     const clearResults = (): void => {
         setMonteCarlo(null)
         setHistoricalResults([])
-        setSelectedStrategy('random')
     }
-
 
     useEffect(() => {
         const synchronizeSelection = (): void => {
@@ -301,7 +277,6 @@ function SimulationPage() {
             )
         }
     }, [])
-
 
     useEffect(() => {
         const controller = new AbortController()
@@ -345,7 +320,6 @@ function SimulationPage() {
         return () => controller.abort()
     }, [selection])
 
-
     const executeSimulation = (masterSeed: number): void => {
         if (!dashboard || !parametersValid) {
             return
@@ -354,8 +328,6 @@ function SimulationPage() {
         try {
             setError(null)
 
-            // Normalize the historical dataset once so that every strategy
-            // and its equity analytics use identical candle indexes.
             const normalizedDashboard: DashboardResult = {
                 ...dashboard,
                 points: dashboard.points.filter(
@@ -453,7 +425,6 @@ function SimulationPage() {
 
             setMonteCarlo(monteCarloResult)
             setHistoricalResults(results)
-            setSelectedStrategy('random')
         }
         catch (reason: unknown) {
             clearResults()
@@ -466,11 +437,9 @@ function SimulationPage() {
         }
     }
 
-
     const handleRun = (): void => {
         executeSimulation(seed)
     }
-
 
     const handleNewSeed = (): void => {
         const nextSeed = createSeed()
@@ -479,14 +448,12 @@ function SimulationPage() {
         clearResults()
     }
 
-
     const handleRunNew = (): void => {
         const nextSeed = createSeed()
 
         setSeed(nextSeed)
         executeSimulation(nextSeed)
     }
-
 
     return (
         <>
@@ -602,106 +569,19 @@ onRun = { handleRun }
         <>
         <MonteCarloWinRates result={ monteCarlo } />
 
-            < StrategyComparison results = { historicalResults } />
+            < StrategyWealthChart
+results = { historicalResults }
+startingBudget = { startingBudget }
+    />
 
-                <TerminalWealthDistribution result={ monteCarlo } />
-                    </>
-            )}
+    <StrategyComparison
+                        results={ historicalResults }
+                    />
 
-{
-    selectedHistory && (
-        <section className="strategy-panel" >
-            <div className="strategy-panel-header" >
-                <div>
-                <span className="simulation-eyebrow" >
-                    Historical purchase history
-                        </span>
-
-                        < h2 > Individual purchase transactions </h2>
-
-                            <p>
-    { selectedHistory.label }
-    { ' — ' }
-    { selectedHistory.simulation.executedPurchases }
-    { ' executed purchases' }
-    </p>
-        </div>
-
-        < label className = "simulation-inline-field" >
-            <span>Strategy </span>
-
-            < select
-    value = { selectedStrategy }
-    onChange = {
-        event =>
-        setSelectedStrategy(
-            event.target.value as SimulationStrategyId,
-                                    )
-    }
-        >
-    {
-        historicalResults.map(item => (
-            <option
-                                        key= { item.strategy }
-                                        value = { item.strategy }
-            >
-            { item.label }
-            </option>
-        ))
-    }
-        </select>
-        </label>
-        </div>
-
-        < div className = "strategy-table-wrap" >
-            <table className="strategy-table" >
-                <thead>
-                <tr>
-                <th># </th>
-                < th > Date </th>
-                < th > Price </th>
-                < th > Investment </th>
-                < th > Quantity </th>
-                < th > Signal date </th>
-                    < th > Signal value </th>
-                        </tr>
-                        </thead>
-
-                        <tbody>
-    {
-        selectedHistory.simulation.trades.map(
-            (trade, index) => (
-                <tr key= {`${trade.index}-${index}`}>
-                    <td>{ trade.index + 1 } </td>
-                    < td > { trade.date } </td>
-                    < td > { formatPrice(trade.price) } </td>
-                    < td > { formatCurrency(trade.amount) } </td>
-                    < td > { trade.quantity.toFixed(8) } </td>
-                    < td > { trade.signalDate ?? '—' } </td>
-                    <td>
-    {
-        trade.signalValue !== undefined
-        ? trade.signalValue.toFixed(2)
-        : '—'
-    }
-    </td>
-        </tr>
-                                    ),
-                                )
-}
-</tbody>
-    </table>
-
-{
-    selectedHistory.simulation.trades.length === 0 && (
-        <p>
-        No purchases were triggered by this strategy
-                                during the selected historical period.
-                            </p>
-                        )
-}
-</div>
-    </section>
+    < TerminalWealthDistribution
+result = { monteCarlo }
+    />
+    </>
             )}
 
 <section className="simulation-disclaimer" >
