@@ -17,6 +17,41 @@ public sealed class MarketDataRepository
     // INSTRUMENTS
     // ============================================================
 
+    public async Task<IReadOnlyList<IngestionInstrument>> GetActiveInstrumentsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        await using var connection =
+            await _connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        const string sql = """
+            SELECT symbol, name, exchange
+            FROM public.instruments
+            WHERE is_active = TRUE
+              AND asset_class = 'us_equity'
+            ORDER BY symbol;
+            """;
+
+        await using var command = new NpgsqlCommand(sql, connection);
+
+        await using var reader =
+            await command.ExecuteReaderAsync(cancellationToken);
+
+        var instruments = new List<IngestionInstrument>();
+
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            instruments.Add(new IngestionInstrument
+            {
+                Symbol = reader.GetString(0),
+                Name = reader.GetString(1),
+                Exchange = reader.IsDBNull(2)
+                    ? null
+                    : reader.GetString(2)
+            });
+        }
+
+        return instruments;
+    }
     public async Task<Guid> UpsertInstrumentAsync(
         string symbol,
         string name,

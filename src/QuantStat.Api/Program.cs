@@ -173,6 +173,7 @@ builder.Services.AddSingleton<SupabaseConnectionFactory>();
 builder.Services.AddScoped<MarketDataRepository>();
 builder.Services.AddScoped<MarketDataIngestionService>();
 builder.Services.AddScoped<AlpacaAssetUniverseService>();
+builder.Services.AddHostedService<MarketDataDailyIngestionWorker>();
 var app =
     builder.Build();
 

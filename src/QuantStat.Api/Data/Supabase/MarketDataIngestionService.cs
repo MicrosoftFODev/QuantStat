@@ -270,6 +270,28 @@ public sealed class MarketDataIngestionService
         }
     }
 
+    // Daily incremental ingestion for instruments already stored in Supabase.
+    public async Task<MarketDataIngestionResult> ImportExistingInstrumentsAsync(
+        DateOnly startDate,
+        DateOnly endDate,
+        CancellationToken cancellationToken = default)
+    {
+        var instruments =
+            await _repository.GetActiveInstrumentsAsync(cancellationToken);
+
+        if (instruments.Count == 0)
+        {
+            throw new InvalidOperationException(
+                "No active US equity instruments were found for daily ingestion.");
+        }
+
+        return await ImportAsync(
+            instruments,
+            startDate,
+            endDate,
+            "daily",
+            cancellationToken);
+    }
     // Existing small/manual ingestion method retained.
     public async Task<MarketDataIngestionResult> ImportAsync(
         IReadOnlyCollection<IngestionInstrument> instruments,
