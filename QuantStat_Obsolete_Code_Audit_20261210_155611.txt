@@ -1,0 +1,422 @@
+﻿
+==========================================================================================
+QUANTSTAT SOLUTION AUDIT
+==========================================================================================
+[INFO] Solution: C:\Users\zoisa\source\repos\QuantStat\QuantStat.slnx
+[INFO] Audit date: 12/10/2026 15:56:11
+[INFO] Machine: LAPTOP-BPHIBHUN
+
+==========================================================================================
+1. DEVELOPMENT ENVIRONMENT
+==========================================================================================
+[ENVIRONMENT] dotnet : C:\Program Files\dotnet\dotnet.exe
+[ENVIRONMENT] dotnet version: 10.0.401
+[ENVIRONMENT] git : C:\Program Files\Git\cmd\git.exe
+[ENVIRONMENT] git version: git version 2.54.0.windows.1
+[ENVIRONMENT] node : C:\Program Files\nodejs\node.exe
+[ENVIRONMENT] node version: v26.13.0
+[ENVIRONMENT] npm : C:\Program Files\nodejs\npm.ps1
+[ENVIRONMENT] npm version: 11.20.0
+
+==========================================================================================
+2. SOLUTION PROJECTS
+==========================================================================================
+[INFO] Discovered project files: 3
+[PROJECT] src\QuantStat.Api\QuantStat.Api.csproj
+[PROJECT] src\QuantStat.Core\QuantStat.Core.csproj
+[PROJECT] tests\QuantStat.Tests\QuantStat.Tests.csproj
+
+==========================================================================================
+3. PROJECT CONFIGURATION
+==========================================================================================
+[PROJECT] src\QuantStat.Api\QuantStat.Api.csproj
+[FRAMEWORK] src\QuantStat.Api\QuantStat.Api.csproj : net10.0
+[NUGET] src\QuantStat.Api\QuantStat.Api.csproj : Google.Apis.Auth 1.78.0
+[SETTING] src\QuantStat.Api\QuantStat.Api.csproj : Nullable = enable
+[SETTING] src\QuantStat.Api\QuantStat.Api.csproj : ImplicitUsings = enable
+[PROJECT] src\QuantStat.Core\QuantStat.Core.csproj
+[FRAMEWORK] src\QuantStat.Core\QuantStat.Core.csproj : net10.0
+[SETTING] src\QuantStat.Core\QuantStat.Core.csproj : Nullable = enable
+[SETTING] src\QuantStat.Core\QuantStat.Core.csproj : ImplicitUsings = enable
+[PROJECT] tests\QuantStat.Tests\QuantStat.Tests.csproj
+[FRAMEWORK] tests\QuantStat.Tests\QuantStat.Tests.csproj : net10.0
+[NUGET] tests\QuantStat.Tests\QuantStat.Tests.csproj : coverlet.collector 6.0.4
+[NUGET] tests\QuantStat.Tests\QuantStat.Tests.csproj : Microsoft.NET.Test.Sdk 17.14.1
+[NUGET] tests\QuantStat.Tests\QuantStat.Tests.csproj : xunit 2.9.3
+[NUGET] tests\QuantStat.Tests\QuantStat.Tests.csproj : xunit.runner.visualstudio 3.1.4
+[SETTING] tests\QuantStat.Tests\QuantStat.Tests.csproj : Nullable = enable
+[SETTING] tests\QuantStat.Tests\QuantStat.Tests.csproj : ImplicitUsings = enable
+
+==========================================================================================
+4. NUGET PACKAGE AUDIT
+==========================================================================================
+[NUGET AUDIT] Checking src\QuantStat.Api\QuantStat.Api.csproj
+[NUGET OUTDATED] QuantStat.Api.csproj:   Determining projects to restore...
+[NUGET OUTDATED] QuantStat.Api.csproj:   All projects are up-to-date for restore.
+[NUGET OUTDATED] QuantStat.Api.csproj: 
+[NUGET OUTDATED] QuantStat.Api.csproj: The following sources were used:
+[NUGET OUTDATED] QuantStat.Api.csproj:    https://api.nuget.org/v3/index.json
+[NUGET OUTDATED] QuantStat.Api.csproj:    C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+[NUGET OUTDATED] QuantStat.Api.csproj: 
+[NUGET OUTDATED] QuantStat.Api.csproj: Project `QuantStat.Api` has the following updates to its packages
+[NUGET OUTDATED] QuantStat.Api.csproj:    [net10.0]: 
+[NUGET OUTDATED] QuantStat.Api.csproj:    Top-level Package       Requested   Resolved   Latest
+[NUGET OUTDATED] QuantStat.Api.csproj:    > Google.Apis.Auth      1.78.0      1.78.0     1.79.0
+[NUGET OUTDATED] QuantStat.Api.csproj: 
+[NUGET DEPRECATED] QuantStat.Api.csproj:   Determining projects to restore...
+[NUGET DEPRECATED] QuantStat.Api.csproj:   All projects are up-to-date for restore.
+[NUGET DEPRECATED] QuantStat.Api.csproj: 
+[NUGET DEPRECATED] QuantStat.Api.csproj: The following sources were used:
+[NUGET DEPRECATED] QuantStat.Api.csproj:    https://api.nuget.org/v3/index.json
+[NUGET DEPRECATED] QuantStat.Api.csproj:    C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+[NUGET DEPRECATED] QuantStat.Api.csproj: 
+[NUGET DEPRECATED] QuantStat.Api.csproj: The given project `QuantStat.Api` has no deprecated packages given the current sources.
+[NUGET AUDIT] Checking src\QuantStat.Core\QuantStat.Core.csproj
+[NUGET OUTDATED] QuantStat.Core.csproj:   Determining projects to restore...
+[NUGET OUTDATED] QuantStat.Core.csproj:   All projects are up-to-date for restore.
+[NUGET OUTDATED] QuantStat.Core.csproj: 
+[NUGET OUTDATED] QuantStat.Core.csproj: The following sources were used:
+[NUGET OUTDATED] QuantStat.Core.csproj:    https://api.nuget.org/v3/index.json
+[NUGET OUTDATED] QuantStat.Core.csproj:    C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+[NUGET OUTDATED] QuantStat.Core.csproj: 
+[NUGET OUTDATED] QuantStat.Core.csproj: The given project `QuantStat.Core` has no updates given the current sources.
+[NUGET DEPRECATED] QuantStat.Core.csproj:   Determining projects to restore...
+[NUGET DEPRECATED] QuantStat.Core.csproj:   All projects are up-to-date for restore.
+[NUGET DEPRECATED] QuantStat.Core.csproj: 
+[NUGET DEPRECATED] QuantStat.Core.csproj: The following sources were used:
+[NUGET DEPRECATED] QuantStat.Core.csproj:    https://api.nuget.org/v3/index.json
+[NUGET DEPRECATED] QuantStat.Core.csproj:    C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+[NUGET DEPRECATED] QuantStat.Core.csproj: 
+[NUGET DEPRECATED] QuantStat.Core.csproj: The given project `QuantStat.Core` has no deprecated packages given the current sources.
+[NUGET AUDIT] Checking tests\QuantStat.Tests\QuantStat.Tests.csproj
+[NUGET OUTDATED] QuantStat.Tests.csproj:   Determining projects to restore...
+[NUGET OUTDATED] QuantStat.Tests.csproj:   All projects are up-to-date for restore.
+[NUGET OUTDATED] QuantStat.Tests.csproj: 
+[NUGET OUTDATED] QuantStat.Tests.csproj: The following sources were used:
+[NUGET OUTDATED] QuantStat.Tests.csproj:    https://api.nuget.org/v3/index.json
+[NUGET OUTDATED] QuantStat.Tests.csproj:    C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+[NUGET OUTDATED] QuantStat.Tests.csproj: 
+[NUGET OUTDATED] QuantStat.Tests.csproj: Project `QuantStat.Tests` has the following updates to its packages
+[NUGET OUTDATED] QuantStat.Tests.csproj:    [net10.0]: 
+[NUGET OUTDATED] QuantStat.Tests.csproj:    Top-level Package                Requested   Resolved   Latest 
+[NUGET OUTDATED] QuantStat.Tests.csproj:    > coverlet.collector             6.0.4       6.0.4      10.1.1 
+[NUGET OUTDATED] QuantStat.Tests.csproj:    > Microsoft.NET.Test.Sdk         17.14.1     17.14.1    18.13.0
+[NUGET OUTDATED] QuantStat.Tests.csproj:    > xunit.runner.visualstudio      3.1.4       3.1.4      4.0.2  
+[NUGET OUTDATED] QuantStat.Tests.csproj: 
+[NUGET DEPRECATED] QuantStat.Tests.csproj:   Determining projects to restore...
+[NUGET DEPRECATED] QuantStat.Tests.csproj:   All projects are up-to-date for restore.
+[NUGET DEPRECATED] QuantStat.Tests.csproj: 
+[NUGET DEPRECATED] QuantStat.Tests.csproj: The following sources were used:
+[NUGET DEPRECATED] QuantStat.Tests.csproj:    https://api.nuget.org/v3/index.json
+[NUGET DEPRECATED] QuantStat.Tests.csproj:    C:\Program Files (x86)\Microsoft SDKs\NuGetPackages\
+[NUGET DEPRECATED] QuantStat.Tests.csproj: 
+[NUGET DEPRECATED] QuantStat.Tests.csproj: Project `QuantStat.Tests` has the following deprecated packages
+[NUGET DEPRECATED] QuantStat.Tests.csproj:    [net10.0]: 
+[NUGET DEPRECATED] QuantStat.Tests.csproj:    Top-level Package      Requested   Resolved   Reason(s)   Alternative      
+[NUGET DEPRECATED] QuantStat.Tests.csproj:    > xunit                2.9.3       2.9.3      Legacy      xunit.v3 >= 0.0.0
+[NUGET DEPRECATED] QuantStat.Tests.csproj: 
+
+==========================================================================================
+5. RESTORE AND BUILD
+==========================================================================================
+[BUILD] Running dotnet restore
+[RESTORE]   Determining projects to restore...
+[RESTORE]   All projects are up-to-date for restore.
+[BUILD] Running dotnet build
+[BUILD OUTPUT]   
+[BUILD OUTPUT]   > quantstat-web@0.0.0 build
+[BUILD OUTPUT]   > tsc -b && vite build
+[BUILD OUTPUT]   
+[BUILD OUTPUT]   [36mvite v8.3.5 [32mbuilding client environment for production...[36m[39m
+[BUILD OUTPUT]   transforming...
+[BUILD OUTPUT]   QuantStat.Core -> C:\Users\zoisa\source\repos\QuantStat\src\QuantStat.Core\bin\Debug\net10.0\QuantStat.Core.dll
+[BUILD OUTPUT]   ╬ô┬ú├┤ 3038 modules transformed.
+[BUILD OUTPUT]   rendering chunks...
+[BUILD OUTPUT]   computing gzip size...
+[BUILD OUTPUT]   dist/index.html                          0.46 kB ╬ô├╢├⌐ gzip:   0.29 kB
+[BUILD OUTPUT]   dist/assets/index-RiOj6mE1.css         170.89 kB ╬ô├╢├⌐ gzip:  30.21 kB
+[BUILD OUTPUT]   dist/assets/purify.es-Dqk5qvad.js       29.02 kB ╬ô├╢├⌐ gzip:  11.45 kB
+[BUILD OUTPUT]   dist/assets/index.es-BPaI1GrX.js       151.37 kB ╬ô├╢├⌐ gzip:  48.88 kB
+[BUILD OUTPUT]   dist/assets/html2canvas-CMdVj1P_.js    199.39 kB ╬ô├╢├⌐ gzip:  46.73 kB
+[BUILD OUTPUT]   dist/assets/index-D0qdAiDA.js        1,509.93 kB ╬ô├╢├⌐ gzip: 442.50 kB
+[BUILD OUTPUT]   
+[BUILD OUTPUT]   [33m[plugin builtin:vite-reporter] 
+[BUILD OUTPUT]   (!) Some chunks are larger than 500 kB after minification. Consider:
+[BUILD OUTPUT]   - Using dynamic import() to code-split the application
+[BUILD OUTPUT]   - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+[BUILD OUTPUT]   - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[BUILD OUTPUT]   [32m╬ô┬ú├┤ built in 2.41s[39m
+[BUILD OUTPUT]   QuantStat.Api -> C:\Users\zoisa\source\repos\QuantStat\src\QuantStat.Api\bin\Debug\net10.0\QuantStat.Api.dll
+[BUILD OUTPUT]   QuantStat.Tests -> C:\Users\zoisa\source\repos\QuantStat\tests\QuantStat.Tests\bin\Debug\net10.0\QuantStat.Tests.dll
+[BUILD OUTPUT] 
+[BUILD OUTPUT] Build succeeded.
+[BUILD OUTPUT]     0 Warning(s)
+[BUILD OUTPUT]     0 Error(s)
+[BUILD OUTPUT] 
+[BUILD OUTPUT] Time Elapsed 00:00:13.07
+[BUILD EXIT CODE] 0
+
+==========================================================================================
+6. FRONTEND PROJECTS
+==========================================================================================
+[NPM PROJECT] src\QuantStat.Web\package.json
+[NPM NAME] quantstat-web
+[NPM VERSION] 0.0.0
+[NPM SCRIPT] dev: vite
+[NPM SCRIPT] build: tsc -b && vite build
+[NPM SCRIPT] lint: oxlint
+[NPM SCRIPT] preview: vite preview
+[NPM DEPENDENCY] package.json: dependencies : @azure/msal-browser ^5.27.0
+[NPM DEPENDENCY] package.json: dependencies : @azure/msal-react ^5.7.4
+[NPM DEPENDENCY] package.json: dependencies : jspdf ^4.2.1
+[NPM DEPENDENCY] package.json: dependencies : lucide-react ^1.66.0
+[NPM DEPENDENCY] package.json: dependencies : react ^19.3.1
+[NPM DEPENDENCY] package.json: dependencies : react-dom ^19.3.1
+[NPM DEPENDENCY] package.json: dependencies : react-number-format ^5.4.5
+[NPM DEPENDENCY] package.json: dependencies : react-router-dom ^7.18.5
+[NPM DEPENDENCY] package.json: dependencies : recharts ^3.10.1
+[NPM DEPENDENCY] package.json: devDependencies : @tailwindcss/vite ^4.3.4
+[NPM DEPENDENCY] package.json: devDependencies : @types/node ^24.19.2
+[NPM DEPENDENCY] package.json: devDependencies : @types/react ^19.3.0
+[NPM DEPENDENCY] package.json: devDependencies : @types/react-dom ^19.3.0
+[NPM DEPENDENCY] package.json: devDependencies : @vitejs/plugin-react ^6.1.2
+[NPM DEPENDENCY] package.json: devDependencies : oxlint ^1.89.0
+[NPM DEPENDENCY] package.json: devDependencies : tailwindcss ^4.3.4
+[NPM DEPENDENCY] package.json: devDependencies : typescript ~7.0.2
+[NPM DEPENDENCY] package.json: devDependencies : vite ^8.3.5
+[NPM DEPENDENCY] package.json: devDependencies : wrangler ^4.157.0
+[NPM OUTDATED] C:\Users\zoisa\source\repos\QuantStat\src\QuantStat.Web\package.json
+[NPM OUTDATED OUTPUT] {
+[NPM OUTDATED OUTPUT]   "@azure/msal-browser": {
+[NPM OUTDATED OUTPUT]     "current": "5.27.0",
+[NPM OUTDATED OUTPUT]     "wanted": "5.31.1",
+[NPM OUTDATED OUTPUT]     "latest": "5.31.1",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\@azure\\msal-browser"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "@azure/msal-react": {
+[NPM OUTDATED OUTPUT]     "current": "5.7.4",
+[NPM OUTDATED OUTPUT]     "wanted": "5.9.0",
+[NPM OUTDATED OUTPUT]     "latest": "5.9.0",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\@azure\\msal-react"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "@tailwindcss/vite": {
+[NPM OUTDATED OUTPUT]     "current": "4.3.4",
+[NPM OUTDATED OUTPUT]     "wanted": "4.3.5",
+[NPM OUTDATED OUTPUT]     "latest": "4.3.5",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\@tailwindcss\\vite"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "@types/node": {
+[NPM OUTDATED OUTPUT]     "current": "24.19.2",
+[NPM OUTDATED OUTPUT]     "wanted": "24.19.5",
+[NPM OUTDATED OUTPUT]     "latest": "26.6.12",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\@types\\node"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "@types/react": {
+[NPM OUTDATED OUTPUT]     "current": "19.3.0",
+[NPM OUTDATED OUTPUT]     "wanted": "19.3.3",
+[NPM OUTDATED OUTPUT]     "latest": "19.3.3",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\@types\\react"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "@vitejs/plugin-react": {
+[NPM OUTDATED OUTPUT]     "current": "6.2.1",
+[NPM OUTDATED OUTPUT]     "wanted": "6.3.1",
+[NPM OUTDATED OUTPUT]     "latest": "6.3.1",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\@vitejs\\plugin-react"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "lucide-react": {
+[NPM OUTDATED OUTPUT]     "current": "1.66.0",
+[NPM OUTDATED OUTPUT]     "wanted": "1.89.0",
+[NPM OUTDATED OUTPUT]     "latest": "1.89.0",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\lucide-react"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "oxlint": {
+[NPM OUTDATED OUTPUT]     "current": "1.90.0",
+[NPM OUTDATED OUTPUT]     "wanted": "1.97.0",
+[NPM OUTDATED OUTPUT]     "latest": "1.97.0",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\oxlint"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "react-router-dom": {
+[NPM OUTDATED OUTPUT]     "current": "7.18.5",
+[NPM OUTDATED OUTPUT]     "wanted": "7.18.7",
+[NPM OUTDATED OUTPUT]     "latest": "7.18.7",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\react-router-dom"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "recharts": {
+[NPM OUTDATED OUTPUT]     "current": "3.10.1",
+[NPM OUTDATED OUTPUT]     "wanted": "3.11.3",
+[NPM OUTDATED OUTPUT]     "latest": "3.11.3",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\recharts"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "tailwindcss": {
+[NPM OUTDATED OUTPUT]     "current": "4.3.4",
+[NPM OUTDATED OUTPUT]     "wanted": "4.3.5",
+[NPM OUTDATED OUTPUT]     "latest": "4.3.5",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\tailwindcss"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "vite": {
+[NPM OUTDATED OUTPUT]     "current": "8.3.5",
+[NPM OUTDATED OUTPUT]     "wanted": "8.4.2",
+[NPM OUTDATED OUTPUT]     "latest": "8.4.2",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\vite"
+[NPM OUTDATED OUTPUT]   },
+[NPM OUTDATED OUTPUT]   "wrangler": {
+[NPM OUTDATED OUTPUT]     "current": "4.157.0",
+[NPM OUTDATED OUTPUT]     "wanted": "4.173.0",
+[NPM OUTDATED OUTPUT]     "latest": "4.173.0",
+[NPM OUTDATED OUTPUT]     "dependent": "QuantStat.Web",
+[NPM OUTDATED OUTPUT]     "location": "C:\\Users\\zoisa\\source\\repos\\QuantStat\\src\\QuantStat.Web\\node_modules\\wrangler"
+[NPM OUTDATED OUTPUT]   }
+[NPM OUTDATED OUTPUT] }
+
+==========================================================================================
+7. DEPRECATED CODE AND MAINTENANCE MARKERS
+==========================================================================================
+
+==========================================================================================
+8. FILES AND CONFIGURATION REVIEW
+==========================================================================================
+[CONFIGURATION] .gitignore
+[CONFIGURATION] src\QuantStat.Web\.gitignore
+[CONFIGURATION] src\QuantStat.Web\tsconfig.json
+[CONFIGURATION] src\QuantStat.Web\vite.config.ts
+[GENERATED FOLDER] src\QuantStat.Api\bin
+[GENERATED FOLDER] src\QuantStat.Core\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@cloudflare\workerd-windows-64\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\esbuild\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\nanoid\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\oxlint\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\rolldown\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\semver\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\typescript\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\vite\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\workerd\bin
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\wrangler\bin
+[GENERATED FOLDER] tests\QuantStat.Tests\bin
+[GENERATED FOLDER] src\QuantStat.Api\obj
+[GENERATED FOLDER] src\QuantStat.Core\obj
+[GENERATED FOLDER] src\QuantStat.Web\obj
+[GENERATED FOLDER] tests\QuantStat.Tests\obj
+[GENERATED FOLDER] src\QuantStat.Web\node_modules
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@jridgewell\gen-mapping\node_modules
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@jridgewell\remapping\node_modules
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@tailwindcss\oxide-wasm32-wasi\node_modules
+[GENERATED FOLDER] src\QuantStat.Web\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@azure\msal-browser\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@azure\msal-common\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@azure\msal-react\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@cloudflare\kv-asset-handler\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@cloudflare\unenv-preset\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@jridgewell\gen-mapping\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@jridgewell\gen-mapping\node_modules\@jridgewell\trace-mapping\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@jridgewell\remapping\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@jridgewell\remapping\node_modules\@jridgewell\trace-mapping\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@jridgewell\resolve-uri\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@jridgewell\sourcemap-codec\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@jridgewell\trace-mapping\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@reduxjs\toolkit\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@rolldown\pluginutils\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@speed-highlight\core\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@standard-schema\spec\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@standard-schema\utils\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@tailwindcss\node\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@tailwindcss\oxide-wasm32-wasi\node_modules\@emnapi\core\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@tailwindcss\oxide-wasm32-wasi\node_modules\@emnapi\runtime\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@tailwindcss\oxide-wasm32-wasi\node_modules\@emnapi\wasi-threads\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@tailwindcss\oxide-wasm32-wasi\node_modules\@napi-rs\wasm-runtime\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@tailwindcss\oxide-wasm32-wasi\node_modules\@tybys\wasm-util\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@tailwindcss\vite\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@vitejs\plugin-react\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\base64-arraybuffer\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\blake3-wasm\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\clsx\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\cookie\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\css-line-break\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-array\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-color\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-ease\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-format\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-interpolate\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-path\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-scale\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-shape\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-time\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-time-format\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\d3-timer\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\dompurify\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\error-stack-parser-es\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\es-toolkit\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\eventemitter3\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\fdir\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\html2canvas\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\immer\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\internmap\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\jiti\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\jspdf\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\lucide-react\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\magic-string\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\miniflare\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\oxlint\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\pako\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\path-to-regexp\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\pathe\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\react-number-format\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\react-redux\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\react-router\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\react-router-dom\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\redux\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\redux-thunk\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\reselect\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\rolldown\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\sharp\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\stackblur-canvas\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\tailwindcss\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\text-segmentation\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\tiny-invariant\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\tinyglobby\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\typescript\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\unenv\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\utrie\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\vite\dist
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@poppinss\colors\build
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@poppinss\dumper\build
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\@poppinss\exception\build
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\blake3-wasm\dist\build
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\blake3-wasm\esm\build
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\lucide-react\dist\esm\shared\src\build
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\youch\build
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\youch-core\build
+[GENERATED FOLDER] src\QuantStat.Web\node_modules\.vite
+[POTENTIALLY OBSOLETE FILE] .vs\QuantStat.slnx\v18\DocumentLayout.backup.json
+[POTENTIALLY OBSOLETE FILE] src\QuantStat.Web\src\features\simulation\monteCarloEngine.ts.before-below-mean.bak
+[POTENTIALLY OBSOLETE FILE] src\QuantStat.Web\src\features\simulation\monteCarloEngine.ts.fix-backup
+[POTENTIALLY OBSOLETE FILE] src\QuantStat.Web\src\features\simulation\MonteCarloWinRates.tsx.fix-backup
+[POTENTIALLY OBSOLETE FILE] src\QuantStat.Web\src\features\simulation\simulationEngine.ts.bak
+[POTENTIALLY OBSOLETE FILE] src\QuantStat.Web\src\features\simulation\SimulationPage.tsx.before-below-mean.bak
+[POTENTIALLY OBSOLETE FILE] src\QuantStat.Web\src\features\simulation\SimulationPage.tsx.fix-backup
+[POTENTIALLY OBSOLETE FILE] src\QuantStat.Web\src\features\simulation\simulationTypes.ts.bak
+[POTENTIALLY OBSOLETE FILE] src\QuantStat.Web\src\pages\PlaceholderPage.tsx
+
+==========================================================================================
+9. GIT STATUS
+==========================================================================================
+[GIT] ## Dev...origin/Dev
+
+==========================================================================================
+10. AUDIT SUMMARY
+==========================================================================================
+[SUMMARY] Projects discovered: 3
+[SUMMARY] Frontend package files: 1
+[SUMMARY] Source/config files inspected: 85
+[SUMMARY] Total findings: 421

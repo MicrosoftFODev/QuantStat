@@ -1,4 +1,5 @@
-﻿import type {
+﻿
+import type {
     HistoricalStrategyResult,
     MonteCarloResult,
 } from './simulationTypes'
@@ -30,7 +31,13 @@ export default function TerminalWealthDistribution({
 }: TerminalWealthDistributionProps) {
     const distribution = result.finalWealth
 
-    const historicalValues = historicalResults.map(
+    // Exclude Random Buying because it is already displayed
+    // above as a Monte Carlo distribution.
+    const historicalOnlyResults = historicalResults.filter(
+        item => item.strategy !== 'random',
+    )
+
+    const historicalValues = historicalOnlyResults.map(
         item => item.simulation.finalWealth,
     )
 
@@ -66,149 +73,154 @@ export default function TerminalWealthDistribution({
     ]
 
     return (
-        <section className="chart-card terminal-wealth-card">
-            <div className="card-heading">
-                <div>
-                    <span className="simulation-eyebrow">
-                        Historical terminal wealth
+        <section className= "chart-card terminal-wealth-card" >
+        <div className="card-heading" >
+            <div>
+            <span className="simulation-eyebrow" >
+                Historical terminal wealth
                     </span>
-                    <h2>Terminal wealth comparison</h2>
-                    <p>
+                    < h2 > Terminal wealth comparison </h2>
+                        <p>
                         Monte Carlo outcomes for Random Buying and actual
                         historical terminal wealth for the other strategies.
                     </p>
-                </div>
+        </div>
+        </div>
+
+        < div className = "terminal-wealth-legend" >
+        {
+            percentiles.map(item => (
+                <span
+                        key= { item.label }
+                        className = { item.label === 'Median' ? 'font-semibold' : '' }
+                >
+                { item.label }
+                </span>
+            ))
+        }
             </div>
 
-            <div className="terminal-wealth-legend">
-                {percentiles.map(item => (
-                    <span
-                        key={item.label}
-                        className={item.label === 'Median' ? 'font-semibold' : ''}
-                    >
-                        {item.label}
-                    </span>
-                ))}
-            </div>
-
-            <div className="terminal-wealth-scale">
-                <span>{formatCurrency(minimum)}</span>
-                <span>Terminal wealth</span>
-                <span>{formatCurrency(maximum)}</span>
-            </div>
-
-            <div className="terminal-wealth-rows">
-                <article className="terminal-wealth-row">
-                    <div className="terminal-wealth-name">
-                        <span
-                            className="strategy-dot"
-                            style={{ backgroundColor: STRATEGY_COLORS.random }}
-                        />
-                        <div>
-                            <strong>Random Buying</strong>
-                            <small>
-                                Monte Carlo median {formatCurrency(distribution.median)}
-                            </small>
-                        </div>
+            < div className = "terminal-wealth-scale" >
+                <span>{ formatCurrency(minimum) } </span>
+                < span > Terminal wealth </span>
+                    < span > { formatCurrency(maximum) } </span>
                     </div>
 
-                    <div className="terminal-wealth-range">
-                        <div
-                            className="terminal-range-p05-p95"
-                            style={{
-                                left: `${p05}%`,
-                                width: `${Math.max(p95 - p05, 0.5)}%`,
-                            }}
-                        />
-                        <div
-                            className="terminal-range-p25-p75"
-                            style={{
-                                left: `${p25}%`,
-                                width: `${Math.max(p75 - p25, 0.5)}%`,
-                                backgroundColor: STRATEGY_COLORS.random,
-                            }}
-                        />
-                        <i
-                            className="terminal-marker terminal-marker-p05"
-                            style={{ left: `${p05}%` }}
-                        />
-                        <i
-                            className="terminal-marker terminal-marker-p25"
-                            style={{ left: `${p25}%` }}
-                        />
-                        <i
-                            className="terminal-marker terminal-marker-median"
-                            style={{
-                                left: `${median}%`,
-                                backgroundColor: STRATEGY_COLORS.random,
-                            }}
-                        />
-                        <i
-                            className="terminal-marker terminal-marker-p75"
-                            style={{ left: `${p75}%` }}
-                        />
-                        <i
-                            className="terminal-marker terminal-marker-p95"
-                            style={{ left: `${p95}%` }}
-                        />
-                    </div>
-
-                    <div className="terminal-wealth-values">
-                        <span>P05 {formatCurrency(distribution.percentile05)}</span>
-                        <strong>Median {formatCurrency(distribution.median)}</strong>
-                        <span>P95 {formatCurrency(distribution.percentile95)}</span>
-                    </div>
-                </article>
-
-                {historicalResults.map(item => {
-                    const wealth = item.simulation.finalWealth
-                    const markerPosition = position(wealth)
-                    const color = STRATEGY_COLORS[item.strategy] ?? '#94a3b8'
-
-                    return (
-                        <article
-                            className="terminal-wealth-row terminal-historical-row"
-                            key={item.strategy}
-                        >
-                            <div className="terminal-wealth-name">
+                    < div className = "terminal-wealth-rows" >
+                        <article className="terminal-wealth-row" >
+                            <div className="terminal-wealth-name" >
                                 <span
+                            className="strategy-dot"
+    style = {{ backgroundColor: STRATEGY_COLORS.random }
+}
+                        />
+    < div >
+    <strong>Random Buying </strong>
+        <small>
+                                Monte Carlo median { formatCurrency(distribution.median) }
+</small>
+    </div>
+    </div>
+
+    < div className = "terminal-wealth-range" >
+        <div
+                            className="terminal-range-p05-p95"
+style = {{
+    left: `${p05}%`,
+        width: `${Math.max(p95 - p05, 0.5)}%`,
+                            }}
+                        />
+    < div
+className = "terminal-range-p25-p75"
+style = {{
+    left: `${p25}%`,
+        width: `${Math.max(p75 - p25, 0.5)}%`,
+            backgroundColor: STRATEGY_COLORS.random,
+                            }}
+                        />
+    < i
+className = "terminal-marker terminal-marker-p05"
+style = {{ left: `${p05}%` }}
+                        />
+    < i
+className = "terminal-marker terminal-marker-p25"
+style = {{ left: `${p25}%` }}
+                        />
+    < i
+className = "terminal-marker terminal-marker-median"
+style = {{
+    left: `${median}%`,
+        backgroundColor: STRATEGY_COLORS.random,
+                            }}
+                        />
+    < i
+className = "terminal-marker terminal-marker-p75"
+style = {{ left: `${p75}%` }}
+                        />
+    < i
+className = "terminal-marker terminal-marker-p95"
+style = {{ left: `${p95}%` }}
+                        />
+    </div>
+
+    < div className = "terminal-wealth-values" >
+        <span>P05 { formatCurrency(distribution.percentile05) } </span>
+            < strong > Median { formatCurrency(distribution.median) } </strong>
+                < span > P95 { formatCurrency(distribution.percentile95) } </span>
+                    </div>
+                    </article>
+
+{
+    historicalOnlyResults.map(item => {
+        const wealth = item.simulation.finalWealth
+        const markerPosition = position(wealth)
+        const color = STRATEGY_COLORS[item.strategy] ?? '#94a3b8'
+
+        return (
+            <article
+                            className= "terminal-wealth-row terminal-historical-row"
+        key = { item.strategy }
+            >
+            <div className="terminal-wealth-name" >
+                <span
                                     className="strategy-dot"
-                                    style={{ backgroundColor: color }}
+        style = {{ backgroundColor: color }
+    }
                                 />
-                                <div>
-                                    <strong>{item.label}</strong>
-                                    <small>Historical result</small>
-                                </div>
-                            </div>
+        < div >
+        <strong>{ item.label } </strong>
+        < small > Historical result </small>
+        </div>
+        </div>
 
-                            <div className="terminal-wealth-range terminal-historical-range">
-                                <i
+    < div className = "terminal-wealth-range terminal-historical-range" >
+    <i
                                     className="terminal-marker terminal-historical-marker"
-                                    style={{
-                                        left: `${markerPosition}%`,
-                                        backgroundColor: color,
-                                    }}
+                                    style = {{
+        left: `${markerPosition}%`,
+        backgroundColor: color,
+    }}
                                 />
-                            </div>
+    </div>
 
-                            <div className="terminal-wealth-values terminal-historical-values">
-                                <strong>{formatCurrency(wealth)}</strong>
-                                <span>
-                                    {item.simulation.returnPercent >= 0 ? '+' : ''}
-                                    {item.simulation.returnPercent.toFixed(2)}% return
-                                </span>
-                            </div>
-                        </article>
+    < div className = "terminal-wealth-values terminal-historical-values" >
+        <strong>{ formatCurrency(wealth) } </strong>
+        <span>
+{ item.simulation.returnPercent >= 0 ? '+' : '' }
+{ item.simulation.returnPercent.toFixed(2) }% return
+</span>
+    </div>
+    </article>
                     )
                 })}
-            </div>
+</div>
 
-            <div className="terminal-wealth-note">
-                Random Buying shows the distribution across {result.runs.length.toLocaleString()}
-                {' '}Monte Carlo runs. DCA, RSI, Below Mean and Lump Sum show
+    < div className = "terminal-wealth-note" >
+        Random Buying shows the distribution across { result.runs.length.toLocaleString() }
+{ ' ' }Monte Carlo runs.DCA, RSI, Below Mean and Lump Sum show
                 their individual historical outcomes using the selected parameters.
-                Historical results are not statistical percentile distributions.
-            </div>
-        </section>
+    Historical results are not statistical percentile distributions.
+</div>
+    </section>
     )
 }
