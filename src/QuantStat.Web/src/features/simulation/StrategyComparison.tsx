@@ -1,282 +1,159 @@
+
 import type {
-  MonteCarloStrategySummary,
+    MonteCarloResult,
 } from './simulationTypes'
 
 
 interface StrategyComparisonProps {
-  summaries:
-    MonteCarloStrategySummary[]
-
-  runCount: number
+    result: MonteCarloResult
 }
 
 
-const strategyColors:
-  Record<string, string> = {
-    random: '#6c8cff',
-    dca: '#22c55e',
-    rsi: '#a78bfa',
-    belowMean: '#fb7185',
-    lumpSum: '#f59e0b',
-  }
-
-
 function formatCurrency(
-  value: number,
+    value: number,
 ): string {
-  return new Intl.NumberFormat(
-    'en-US',
-    {
-      style: 'currency',
-      currency: 'USD',
-      maximumFractionDigits: 2,
-    },
-  ).format(value)
+    return new Intl.NumberFormat(
+        'en-US',
+        {
+            style: 'currency',
+            currency: 'USD',
+            maximumFractionDigits: 2,
+        },
+    ).format(value)
 }
 
 
 function formatSignedPercent(
-  value: number,
+    value: number,
 ): string {
-  if (value > 0) {
-    return `+${value.toFixed(2)}%`
-  }
+    if (value > 0) {
+        return `+${value.toFixed(2)}%`
+    }
 
-  return `${value.toFixed(2)}%`
+    return `${value.toFixed(2)}%`
 }
 
 
 function StrategyComparison({
-  summaries,
-  runCount,
+    result,
 }: StrategyComparisonProps) {
-  const rankedSummaries =
-    [...summaries].sort(
-      (
-        left,
-        right,
-      ) => {
-        if (
-          right.wins !== left.wins
-        ) {
-          return (
-            right.wins -
-            left.wins
-          )
-        }
+    const metrics = [
+        {
+            label: 'Mean final wealth',
+            value: formatCurrency(
+                result.finalWealth.mean,
+            ),
+        },
+        {
+            label: 'Median final wealth',
+            value: formatCurrency(
+                result.finalWealth.median,
+            ),
+        },
+        {
+            label: 'Mean return',
+            value: formatSignedPercent(
+                result.returns.mean,
+            ),
+        },
+        {
+            label: 'Median return',
+            value: formatSignedPercent(
+                result.returns.median,
+            ),
+        },
+        {
+            label: 'Loss probability',
+            value: `${result.lossProbabilityPercent.toFixed(2)}%`,
+        },
+        {
+            label: 'Median maximum drawdown',
+            value: formatSignedPercent(
+                result.maxDrawdowns.median,
+            ),
+        },
+        {
+            label: 'Return standard deviation',
+            value: formatSignedPercent(
+                result.returns.standardDeviation,
+            ),
+        },
+        {
+            label: 'Representative run',
+            value: `#${result.representativeRunNumber}`,
+        },
+    ]
 
-        return (
-          right.finalWealth.median -
-          left.finalWealth.median
-        )
-      },
-    )
+    return (
+        <section className= "strategy-panel" >
+        <div className="strategy-panel-header" >
+            <div>
+            <span className="simulation-eyebrow" >
+                Overall Monte Carlo results
+                    </span>
 
-  const winner =
-    rankedSummaries[0] ??
-    null
+                    <h2>
+                        Random buying performance
+        </h2>
 
-  return (
-    <section className="strategy-panel">
-      <div className="strategy-panel-header">
-        <div>
-          <span className="simulation-eyebrow">
-            Overall Monte Carlo results
-          </span>
-
-          <h2>
-            Aggregate strategy comparison
-          </h2>
-
-          <p>
-            Summary across{' '}
-            {runCount.toLocaleString()}
-            {' '}
-            completed runs.
-          </p>
+        <p>
+                        Aggregate performance across{ ' ' }
+    { result.runs.length.toLocaleString() }
+    { ' ' }
+                        completed simulations.
+                    </p>
         </div>
 
-        {winner && (
-          <div className="strategy-best">
+        < div className = "strategy-best" >
             <span>
-              Overall winner
-            </span>
+            Simulation runs
+                </span>
 
+                <strong>
+    { result.runs.length.toLocaleString() }
+    </strong>
+
+        <small>
+                        Random purchase - date simulations
+        </small>
+        </div>
+        </div>
+
+        < div className = "strategy-table-wrap" >
+            <table className="strategy-table" >
+                <thead>
+                <tr>
+                <th>
+                Performance metric
+                    </th>
+
+                    <th>
+    Result
+        </th>
+        </tr>
+        </thead>
+
+        <tbody>
+    {
+        metrics.map(metric => (
+            <tr key= { metric.label } >
+            <td>
             <strong>
-              {winner.strategyName}
+            { metric.label }
             </strong>
+            </td>
 
-            <small>
-              {winner.wins.toLocaleString()}
-              {' / '}
-              {runCount.toLocaleString()}
-              {' wins'}
-            </small>
-          </div>
-        )}
-      </div>
-
-      <div className="strategy-table-wrap">
-        <table className="strategy-table">
-          <thead>
-            <tr>
-              <th>
-                Strategy
-              </th>
-
-              <th>
-                Median wealth
-              </th>
-
-              <th>
-                Median return
-              </th>
-
-              <th>
-                Loss probability
-              </th>
-
-              <th>
-                Median max DD
-              </th>
-
-              <th>
-                Wins
-              </th>
+            < td className = "strategy-value-strong" >
+            { metric.value }
+            </td>
             </tr>
-          </thead>
-
-          <tbody>
-            {rankedSummaries.map(
-              summary => {
-                const isWinner =
-                  summary.strategyId ===
-                  winner?.strategyId
-
-                return (
-                  <tr
-                    key={
-                      summary.strategyId
-                    }
-                    className={
-                      isWinner
-                        ? 'strategy-row-best'
-                        : undefined
-                    }
-                  >
-                    <td>
-                      <div className="strategy-name-cell">
-                        <span
-                          className="strategy-dot"
-                          style={{
-                            backgroundColor:
-                              strategyColors[
-                                summary
-                                  .strategyId
-                              ] ??
-                              '#94a3b8',
-                          }}
-                        />
-
-                        <div>
-                          <strong>
-                            {
-                              summary
-                                .strategyName
-                            }
-                          </strong>
-
-                          <small>
-                            {
-                              summary.wins
-                                .toLocaleString()
-                            }
-                            {' outright wins'}
-                          </small>
-                        </div>
-
-                        {isWinner && (
-                          <span className="strategy-best-badge">
-                            Overall
-                          </span>
-                        )}
-                      </div>
-                    </td>
-
-                    <td className="strategy-value-strong">
-                      {formatCurrency(
-                        summary
-                          .finalWealth
-                          .median,
-                      )}
-                    </td>
-
-                    <td
-                      className={
-                        summary
-                          .returns
-                          .median >= 0
-                          ? 'positive-value'
-                          : 'negative-value'
-                      }
-                    >
-                      {formatSignedPercent(
-                        summary
-                          .returns
-                          .median,
-                      )}
-                    </td>
-
-                    <td>
-                      {
-                        summary
-                          .lossProbabilityPercent
-                          .toFixed(1)
-                      }
-                      %
-                    </td>
-
-                    <td
-                      className={
-                        summary
-                          .maxDrawdowns
-                          .median < 0
-                          ? 'negative-value'
-                          : undefined
-                      }
-                    >
-                      {formatSignedPercent(
-                        summary
-                          .maxDrawdowns
-                          .median,
-                      )}
-                    </td>
-
-                    <td>
-                      <strong>
-                        {
-                          summary.wins
-                            .toLocaleString()
-                        }
-                      </strong>
-
-                      <small>
-                        {' / '}
-                        {
-                          runCount
-                            .toLocaleString()
-                        }
-                      </small>
-                    </td>
-                  </tr>
-                )
-              },
-            )}
-          </tbody>
+        ))
+    }
+    </tbody>
         </table>
-      </div>
-    </section>
-  )
+        </div>
+        </section>
+    )
 }
 
 
