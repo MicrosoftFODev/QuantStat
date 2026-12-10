@@ -112,3 +112,9 @@ export interface MonteCarloResult {
     representativeRunNumber: number
     representativeRandom: SimulationResult
 }
+export interface HistoricalStrategyResult {
+    strategy: SimulationStrategyId
+    label: string
+    simulation: SimulationResult
+    analytics: EquityAnalytics
+}

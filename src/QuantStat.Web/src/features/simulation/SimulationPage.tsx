@@ -14,10 +14,17 @@ import type {
 } from '../../models/market'
 
 import type {
+    BelowMeanType,
+    HistoricalStrategyResult,
     MonteCarloResult,
     SimulationResult,
     SimulationSelection,
+    SimulationStrategyId,
 } from './simulationTypes'
+
+import type {
+    SimulationRsiType,
+} from './simulationEngine'
 
 import StrategyComparison
     from './StrategyComparison'
@@ -32,7 +39,12 @@ import MonteCarloWinRates
     from './MonteCarloWinRates'
 
 import {
+    buildEquityAnalytics,
     createSeed,
+    runDcaSimulation,
+    runLumpSumSimulation,
+    runBelowMeanSimulation,
+    runRsiSimulation,
 } from './simulationEngine'
 
 import {
@@ -42,9 +54,7 @@ import {
 
 function readSelection(): SimulationSelection {
     const assetClass =
-        localStorage.getItem(
-            'quantstat-asset-class',
-        ) === 'crypto'
+        localStorage.getItem('quantstat-asset-class') === 'crypto'
             ? 'crypto'
             : 'stock'
 
@@ -57,22 +67,16 @@ function readSelection(): SimulationSelection {
         assetClass,
 
         symbol:
-            localStorage.getItem(
-                'quantstat-symbol',
-            ) ?? defaultSymbol,
+            localStorage.getItem('quantstat-symbol') ?? defaultSymbol,
 
         interval:
             Number(
-                localStorage.getItem(
-                    'quantstat-interval',
-                ) ?? 1440,
+                localStorage.getItem('quantstat-interval') ?? 1440,
             ),
 
         periodDays:
             Number(
-                localStorage.getItem(
-                    'quantstat-period-days',
-                ) ?? 365,
+                localStorage.getItem('quantstat-period-days') ?? 365,
             ),
     }
 }
@@ -86,25 +90,15 @@ function displaySymbol(symbol: string): string {
     }
 
     const quotes = [
-        'USDT',
-        'USDC',
-        'USD',
-        'EUR',
-        'GBP',
-        'JPY',
-        'CAD',
-        'AUD',
-        'CHF',
-        'BTC',
-        'ETH',
+        'USDT', 'USDC', 'USD', 'EUR', 'GBP', 'JPY',
+        'CAD', 'AUD', 'CHF', 'BTC', 'ETH',
     ]
 
-    const quote =
-        quotes.find(
-            candidate =>
-                normalized.endsWith(candidate) &&
-                normalized.length > candidate.length,
-        )
+    const quote = quotes.find(
+        candidate =>
+            normalized.endsWith(candidate) &&
+            normalized.length > candidate.length,
+    )
 
     if (!quote) {
         return normalized
@@ -145,39 +139,30 @@ function intervalLabel(minutes: number): string {
 
 
 function formatPrice(value: number): string {
-    return new Intl.NumberFormat(
-        'en-US',
-        {
-            minimumFractionDigits: 2,
-            maximumFractionDigits: 4,
-        },
-    ).format(value)
+    return new Intl.NumberFormat('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 4,
+    }).format(value)
 }
 
 
 function formatCurrency(value: number): string {
-    return new Intl.NumberFormat(
-        'en-US',
-        {
-            style: 'currency',
-            currency: 'USD',
-            maximumFractionDigits: 2,
-        },
-    ).format(value)
+    return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 2,
+    }).format(value)
 }
 
 
 function SimulationPage() {
     const [selection, setSelection] =
-        useState<SimulationSelection>(
-            readSelection,
-        )
+        useState<SimulationSelection>(readSelection)
 
     const [dashboard, setDashboard] =
         useState<DashboardResult | null>(null)
 
-    const [loading, setLoading] =
-        useState(true)
+    const [loading, setLoading] = useState(true)
 
     const [error, setError] =
         useState<string | null>(null)
@@ -188,28 +173,36 @@ function SimulationPage() {
     const [numberOfPurchases, setNumberOfPurchases] =
         useState(20)
 
-    const [seed, setSeed] =
-        useState(createSeed)
+    const [seed, setSeed] = useState(createSeed)
 
-    const [simulation, setSimulation] =
-        useState<SimulationResult | null>(null)
+    const [rsiType, setRsiType] =
+        useState<SimulationRsiType>('wilder')
+
+    const [rsiThreshold, setRsiThreshold] =
+        useState(30)
+
+    const [belowMeanType, setBelowMeanType] =
+        useState<BelowMeanType>('rolling')
+
+    const [meanPeriod, setMeanPeriod] =
+        useState(20)
+
+    const [belowPercent, setBelowPercent] =
+        useState(5)
 
     const [monteCarlo, setMonteCarlo] =
         useState<MonteCarloResult | null>(null)
 
-    const monteCarloRunCount = 1_000
+    const [historicalResults, setHistoricalResults] =
+        useState<HistoricalStrategyResult[]>([])
+
+    const [selectedStrategy, setSelectedStrategy] =
+        useState<SimulationStrategyId>('random')
+
+    const monteCarloRunCount = 1000
 
     const startingBudget =
         amountPerPurchase * numberOfPurchases
-
-    const parametersValid =
-        Number.isFinite(amountPerPurchase) &&
-        amountPerPurchase > 0 &&
-        Number.isInteger(numberOfPurchases) &&
-        numberOfPurchases > 0 &&
-        Number.isFinite(startingBudget) &&
-        Number.isInteger(seed) &&
-        seed >= 0
 
     const availableObservations =
         dashboard?.points.filter(
@@ -218,26 +211,62 @@ function SimulationPage() {
                 point.price > 0,
         ).length ?? 0
 
-    const purchaseWarning =
-        useMemo(
-            () =>
+    const parametersValid =
+        Number.isFinite(amountPerPurchase) &&
+        amountPerPurchase > 0 &&
+        Number.isInteger(numberOfPurchases) &&
+        numberOfPurchases > 0 &&
+        Number.isFinite(startingBudget) &&
+        Number.isInteger(seed) &&
+        seed >= 0 &&
+        Number.isFinite(rsiThreshold) &&
+        rsiThreshold >= 0 &&
+        rsiThreshold <= 100 &&
+        Number.isInteger(meanPeriod) &&
+        meanPeriod >= 1 &&
+        Number.isFinite(belowPercent) &&
+        belowPercent >= 0 &&
+        belowPercent < 100 &&
+        availableObservations >= 2
+
+    const purchaseWarning = useMemo(
+        () => {
+            if (
                 dashboard &&
-                    numberOfPurchases > availableObservations
-                    ? `Only ${availableObservations} valid candles are available. The simulation will execute ${availableObservations} purchases and keep the remaining budget as cash.`
-                    : null,
-            [
-                dashboard,
-                numberOfPurchases,
-                availableObservations,
-            ],
-        )
+                numberOfPurchases > availableObservations
+            ) {
+                return (
+                    `Only ${availableObservations} valid candles are available. ` +
+                    'Strategies requiring multiple purchases may execute fewer ' +
+                    'purchases than requested and retain the remaining budget as cash.'
+                )
+            }
+
+            return null
+        },
+        [
+            dashboard,
+            numberOfPurchases,
+            availableObservations,
+        ],
+    )
+
+    const selectedHistory = historicalResults.find(
+        item => item.strategy === selectedStrategy,
+    ) ?? null
+
+
+    const clearResults = (): void => {
+        setMonteCarlo(null)
+        setHistoricalResults([])
+        setSelectedStrategy('random')
+    }
 
 
     useEffect(() => {
         const synchronizeSelection = (): void => {
             setSelection(readSelection())
-            setSimulation(null)
-            setMonteCarlo(null)
+            clearResults()
         }
 
         window.addEventListener(
@@ -280,8 +309,7 @@ function SimulationPage() {
         setLoading(true)
         setError(null)
         setDashboard(null)
-        setSimulation(null)
-        setMonteCarlo(null)
+        clearResults()
 
         getDashboard(
             selection.symbol,
@@ -318,21 +346,27 @@ function SimulationPage() {
     }, [selection])
 
 
-    const executeMonteCarlo = (
-        masterSeed: number,
-    ): void => {
-        if (
-            !dashboard ||
-            !parametersValid
-        ) {
+    const executeSimulation = (masterSeed: number): void => {
+        if (!dashboard || !parametersValid) {
             return
         }
 
         try {
             setError(null)
 
-            const result = runMonteCarloSimulation(
-                dashboard,
+            // Normalize the historical dataset once so that every strategy
+            // and its equity analytics use identical candle indexes.
+            const normalizedDashboard: DashboardResult = {
+                ...dashboard,
+                points: dashboard.points.filter(
+                    point =>
+                        Number.isFinite(point.price) &&
+                        point.price > 0,
+                ),
+            }
+
+            const monteCarloResult = runMonteCarloSimulation(
+                normalizedDashboard,
                 {
                     runCount: monteCarloRunCount,
                     masterSeed,
@@ -341,27 +375,100 @@ function SimulationPage() {
                 },
             )
 
-            setMonteCarlo(result)
+            const randomSimulation =
+                monteCarloResult.representativeRandom
 
-            setSimulation(
-                result.representativeRandom,
+            const dcaSimulation = runDcaSimulation(
+                normalizedDashboard,
+                amountPerPurchase,
+                numberOfPurchases,
             )
+
+            const rsiSimulation = runRsiSimulation(
+                normalizedDashboard,
+                amountPerPurchase,
+                numberOfPurchases,
+                rsiType,
+                rsiThreshold,
+            )
+
+            const belowMeanSimulation = runBelowMeanSimulation(
+                normalizedDashboard,
+                amountPerPurchase,
+                numberOfPurchases,
+                belowMeanType,
+                meanPeriod,
+                belowPercent,
+            )
+
+            const lumpSumSimulation = runLumpSumSimulation(
+                normalizedDashboard,
+                amountPerPurchase,
+                numberOfPurchases,
+            )
+
+            const simulations: {
+                strategy: SimulationStrategyId
+                label: string
+                simulation: SimulationResult
+            }[] = [
+                    {
+                        strategy: 'random',
+                        label: 'Random Buying',
+                        simulation: randomSimulation,
+                    },
+                    {
+                        strategy: 'dca',
+                        label: 'DCA',
+                        simulation: dcaSimulation,
+                    },
+                    {
+                        strategy: 'rsi',
+                        label: `RSI (${rsiType}, ${rsiThreshold})`,
+                        simulation: rsiSimulation,
+                    },
+                    {
+                        strategy: 'belowMean',
+                        label: `Below Mean (${belowMeanType})`,
+                        simulation: belowMeanSimulation,
+                    },
+                    {
+                        strategy: 'lumpSum',
+                        label: 'Lump Sum',
+                        simulation: lumpSumSimulation,
+                    },
+                ]
+
+            const results: HistoricalStrategyResult[] =
+                simulations.map(item => ({
+                    strategy: item.strategy,
+                    label: item.label,
+                    simulation: item.simulation,
+                    analytics: buildEquityAnalytics(
+                        normalizedDashboard,
+                        item.simulation.trades,
+                        startingBudget,
+                    ),
+                }))
+
+            setMonteCarlo(monteCarloResult)
+            setHistoricalResults(results)
+            setSelectedStrategy('random')
         }
         catch (reason: unknown) {
-            setMonteCarlo(null)
-            setSimulation(null)
+            clearResults()
 
             setError(
                 reason instanceof Error
                     ? reason.message
-                    : 'The Monte Carlo simulation could not be completed.',
+                    : 'The historical simulations could not be completed.',
             )
         }
     }
 
 
     const handleRun = (): void => {
-        executeMonteCarlo(seed)
+        executeSimulation(seed)
     }
 
 
@@ -369,8 +476,7 @@ function SimulationPage() {
         const nextSeed = createSeed()
 
         setSeed(nextSeed)
-        setMonteCarlo(null)
-        setSimulation(null)
+        clearResults()
     }
 
 
@@ -378,7 +484,7 @@ function SimulationPage() {
         const nextSeed = createSeed()
 
         setSeed(nextSeed)
-        executeMonteCarlo(nextSeed)
+        executeSimulation(nextSeed)
     }
 
 
@@ -386,199 +492,225 @@ function SimulationPage() {
         <>
         <section className= "page-heading" >
         <div>
-        <h1>
-        Simulation
-        </h1>
+        <h1>Simulation </h1>
 
         <p>
-            Random buying simulation and Monte Carlo analysis
+                        Historical investment strategy comparison
 
     {
         monteCarlo && (
             <>
             { ' / '}
-                { monteCarlo.runs.length.toLocaleString() }
-        { ' runs completed' }
+                                { monteCarlo.runs.length.toLocaleString() }
+        { ' Monte Carlo runs completed' }
         </>
-            )
+                        )
     }
     </p>
         </div>
         </section>
 
-
         < section className = "selection-summary" >
             <div>
-            <span>
-            Market
-            </span>
+            <span>Market </span>
+            < strong > { displaySymbol(selection.symbol) } </strong>
+            </div>
 
-            <strong>
-    { displaySymbol(selection.symbol) }
-    </strong>
-        </div>
-
-        < div >
-        <span>
-        Asset class
-        </span>
-
-            <strong>
+            < div >
+            <span>Asset class </span>
+                <strong>
     { selection.assetClass === 'stock' ? 'Stock' : 'Crypto' }
     </strong>
         </div>
 
         < div >
-        <span>
-        Interval
-        </span>
-
-        <strong>
-    { intervalLabel(selection.interval) }
-    </strong>
+        <span>Interval </span>
+        < strong > { intervalLabel(selection.interval) } </strong>
         </div>
 
         < div >
-        <span>
-        Period
-        </span>
-
-        <strong>
-    { periodLabel(selection.periodDays) }
-    </strong>
+        <span>Period </span>
+        < strong > { periodLabel(selection.periodDays) } </strong>
         </div>
 
         < div className = "selection-note" >
             Change the market selection from Markets.
-        </div>
+                </div>
                 </section>
-
 
     {
         error && (
             <div className="error-banner" >
             { error }
                 </div>
-      )
+            )
     }
 
-
     <SimulationSetup
-        amountPerPurchase={ amountPerPurchase }
+                amountPerPurchase={ amountPerPurchase }
     numberOfPurchases = { numberOfPurchases }
     startingBudget = { startingBudget }
     seed = { seed }
     availableObservations = { availableObservations }
+    rsiType = { rsiType }
+    rsiThreshold = { rsiThreshold }
+    belowMeanType = { belowMeanType }
+    meanPeriod = { meanPeriod }
+    belowPercent = { belowPercent }
     loading = { loading }
-    parametersValid = {
-        parametersValid &&
-        dashboard !== null
+    parametersValid = { parametersValid && dashboard !== null
 }
 purchaseWarning = { purchaseWarning }
 onAmountChange = { value => {
     setAmountPerPurchase(value)
-    setMonteCarlo(null)
-    setSimulation(null)
+    clearResults()
 }}
 onPurchasesChange = { value => {
     setNumberOfPurchases(value)
-    setMonteCarlo(null)
-    setSimulation(null)
+    clearResults()
 }}
 onSeedChange = { value => {
     setSeed(value)
-    setMonteCarlo(null)
-    setSimulation(null)
+    clearResults()
+}}
+onRsiTypeChange = { value => {
+    setRsiType(value)
+    clearResults()
+}}
+onRsiThresholdChange = { value => {
+    setRsiThreshold(value)
+    clearResults()
+}}
+onBelowMeanTypeChange = { value => {
+    setBelowMeanType(value)
+    clearResults()
+}}
+onMeanPeriodChange = { value => {
+    setMeanPeriod(value)
+    clearResults()
+}}
+onBelowPercentChange = { value => {
+    setBelowPercent(value)
+    clearResults()
 }}
 onGenerateSeed = { handleNewSeed }
 onRunNewSeed = { handleRunNew }
 onRun = { handleRun }
     />
 
-
 { monteCarlo && (
         <>
-        <MonteCarloWinRates
-            result={ monteCarlo }
-          />
+        <MonteCarloWinRates result={ monteCarlo } />
 
-    < StrategyComparison
-result = { monteCarlo }
-    />
+            < StrategyComparison results = { historicalResults } />
 
-    <TerminalWealthDistribution
-            result={ monteCarlo }
-          />
-    </>
-      )}
-
+                <TerminalWealthDistribution result={ monteCarlo } />
+                    </>
+            )}
 
 {
-    simulation && (
+    selectedHistory && (
         <section className="strategy-panel" >
             <div className="strategy-panel-header" >
                 <div>
                 <span className="simulation-eyebrow" >
-                    Representative Monte Carlo run
+                    Historical purchase history
                         </span>
 
-                        <h2>
-                Individual purchase transactions
-        </h2>
+                        < h2 > Individual purchase transactions </h2>
 
-        <p>
-                Run #{ monteCarlo?.representativeRunNumber }
+                            <p>
+    { selectedHistory.label }
     { ' — ' }
-    { simulation.executedPurchases } executed purchases
-        </p>
+    { selectedHistory.simulation.executedPurchases }
+    { ' executed purchases' }
+    </p>
         </div>
+
+        < label className = "simulation-inline-field" >
+            <span>Strategy </span>
+
+            < select
+    value = { selectedStrategy }
+    onChange = {
+        event =>
+        setSelectedStrategy(
+            event.target.value as SimulationStrategyId,
+                                    )
+    }
+        >
+    {
+        historicalResults.map(item => (
+            <option
+                                        key= { item.strategy }
+                                        value = { item.strategy }
+            >
+            { item.label }
+            </option>
+        ))
+    }
+        </select>
+        </label>
         </div>
 
         < div className = "strategy-table-wrap" >
             <table className="strategy-table" >
                 <thead>
                 <tr>
-                <th>Date </th>
+                <th># </th>
+                < th > Date </th>
                 < th > Price </th>
                 < th > Investment </th>
                 < th > Quantity </th>
-                </tr>
-                </thead>
+                < th > Signal date </th>
+                    < th > Signal value </th>
+                        </tr>
+                        </thead>
 
-                <tbody>
+                        <tbody>
     {
-        simulation.trades.map((trade, index) => (
-            <tr key= {`${trade.index}-${index}`}>
-                <td>{ trade.date } </td>
-
-                <td>
-    { formatPrice(trade.price) }
-    </td>
-
-        <td>
-    { formatCurrency(trade.amount) }
-    </td>
-
-        <td>
-    { trade.quantity.toFixed(8) }
+        selectedHistory.simulation.trades.map(
+            (trade, index) => (
+                <tr key= {`${trade.index}-${index}`}>
+                    <td>{ trade.index + 1 } </td>
+                    < td > { trade.date } </td>
+                    < td > { formatPrice(trade.price) } </td>
+                    < td > { formatCurrency(trade.amount) } </td>
+                    < td > { trade.quantity.toFixed(8) } </td>
+                    < td > { trade.signalDate ?? '—' } </td>
+                    <td>
+    {
+        trade.signalValue !== undefined
+        ? trade.signalValue.toFixed(2)
+        : '—'
+    }
     </td>
         </tr>
-                ))
+                                    ),
+                                )
 }
 </tbody>
     </table>
-    </div>
-    </section>
-      )}
 
+{
+    selectedHistory.simulation.trades.length === 0 && (
+        <p>
+        No purchases were triggered by this strategy
+                                during the selected historical period.
+                            </p>
+                        )
+}
+</div>
+    </section>
+            )}
 
 <section className="simulation-disclaimer" >
-    Historical simulation only.Results depend on the selected market
-        period and do not represent a forecast or investment recommendation.
-      </section>
+    Historical simulation only.Results depend on the selected
+                market period and do not represent a forecast or investment
+recommendation.
+            </section>
     </>
-  )
+    )
 }
-
 
 export default SimulationPage
