@@ -871,12 +871,27 @@
   }
 }
 
-/* Consistent height for stock universe and selected assets */
+/* Equal-height Stock Universe and Selected Assets panels */
+.portfolio-workspace {
+  align-items: stretch;
+}
+
+.portfolio-workspace > .portfolio-panel {
+  display: flex;
+  flex-direction: column;
+  height: 520px;
+  min-height: 520px;
+  box-sizing: border-box;
+}
+
 .portfolio-universe-list,
 .portfolio-selected-list {
-  height: 340px;
-  min-height: 340px;
-  max-height: 340px;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   box-sizing: border-box;
 }
 
@@ -897,3 +912,4 @@
     max-height: 260px;
   }
 }
+
