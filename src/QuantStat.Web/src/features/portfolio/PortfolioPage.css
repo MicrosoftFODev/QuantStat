@@ -241,7 +241,7 @@
 .portfolio-selected-list {
   display: flex;
   flex-direction: column;
-  max-height: 610px;
+  max-height: 340px;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -629,7 +629,7 @@
   }
 
   .portfolio-selected-list {
-    max-height: 520px;
+    max-height: 340px;
   }
 
   .portfolio-settings-grid {
@@ -863,3 +863,10 @@
   }
 }
 
+
+
+@media (max-width: 520px) {
+  .portfolio-selected-list {
+    max-height: 260px;
+  }
+}
