@@ -1,4 +1,4 @@
-﻿.portfolio-page {
+.portfolio-page {
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -154,6 +154,10 @@
 
 .portfolio-universe-list {
   min-height: 220px;
+  max-height: 340px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 5px;
 }
 
 .portfolio-universe-row {
@@ -161,7 +165,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 10px 3px;
+  padding: 7px 3px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -243,7 +247,7 @@
 }
 
 .portfolio-selected-row {
-  padding: 12px 0;
+  padding: 8px 0;
   border-bottom: 1px solid var(--border);
 }
 
@@ -252,7 +256,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 10px;
+  margin-bottom: 6px;
 }
 
 .portfolio-selected-asset > div {
@@ -279,8 +283,8 @@
   display: grid;
   flex: 0 0 auto;
   place-items: center;
-  width: 29px;
-  height: 29px;
+  width: 26px;
+  height: 26px;
   color: var(--muted);
   background: transparent;
   border: 1px solid transparent;
@@ -296,14 +300,14 @@
 .portfolio-weight-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 8px;
 }
 
 .portfolio-weight-controls label,
 .portfolio-settings-grid label {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .portfolio-weight-controls label > span,
@@ -317,7 +321,7 @@
 .portfolio-settings-grid input {
   width: 100%;
   min-width: 0;
-  height: 36px;
+  height: 32px;
   padding: 0 10px;
   color: var(--text);
   background: var(--surface-2);
@@ -848,3 +852,14 @@
     padding: 5px 18px 20px;
   }
 }
+
+
+
+
+
+@media (max-width: 520px) {
+  .portfolio-universe-list {
+    max-height: 260px;
+  }
+}
+
