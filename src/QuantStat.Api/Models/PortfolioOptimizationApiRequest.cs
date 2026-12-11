@@ -1,4 +1,4 @@
-namespace QuantStat.Api.Models;
+﻿namespace QuantStat.Api.Models;
 
 public sealed record PortfolioOptimizationApiRequest
 {
@@ -13,11 +13,10 @@ public sealed record PortfolioOptimizationApiRequest
 
     public double RiskFreeRateAnnual { get; init; }
 
-    public double? TargetReturnAnnual { get; init; }
-
     public int TradingDaysPerYear { get; init; } = 252;
 
     public int MaxIterations { get; init; } = 10_000;
 
     public double Tolerance { get; init; } = 1e-10;
 }
+

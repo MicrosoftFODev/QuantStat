@@ -49,7 +49,7 @@ public sealed class PortfolioOptimizationServiceTests
         {
             Symbols = ["AAA", "BBB"],
             RiskFreeRateAnnual = 0.02,
-            TargetReturnAnnual = 0.10
+
         };
 
         var service = new PortfolioOptimizationService();
@@ -67,11 +67,11 @@ public sealed class PortfolioOptimizationServiceTests
 
         AssertPortfolio(result.MaximumSharpe);
         AssertPortfolio(result.MinimumVariance);
-        AssertPortfolio(result.TargetReturn);
+        AssertPortfolio(result.MaximumReturn);
         AssertPortfolio(result.EqualWeightBenchmark);
 
-        Assert.Equal(0.10,
-            result.TargetReturn.Metrics.ExpectedReturnAnnual, 8);
+        Assert.Equal(0.12,
+            result.MaximumReturn.Metrics.ExpectedReturnAnnual, 8);
 
         Assert.Equal(0.5,
             result.EqualWeightBenchmark.Allocations[0].Weight, 10);
@@ -90,3 +90,6 @@ public sealed class PortfolioOptimizationServiceTests
         Assert.Equal("USD", portfolio.Metrics.Currency);
     }
 }
+
+
+

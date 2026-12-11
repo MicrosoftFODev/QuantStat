@@ -1,4 +1,4 @@
-using QuantStat.Api.Data.Supabase;
+﻿using QuantStat.Api.Data.Supabase;
 using QuantStat.Api.Models;
 using QuantStat.Core.PortfolioOptimization.Models;
 using QuantStat.Core.PortfolioOptimization.Services;
@@ -100,7 +100,6 @@ public static class PortfolioOptimizationEndpoints
                         Symbols = symbols,
                         WeightConstraints = apiRequest.WeightConstraints,
                         RiskFreeRateAnnual = apiRequest.RiskFreeRateAnnual,
-                        TargetReturnAnnual = apiRequest.TargetReturnAnnual,
                         TradingDaysPerYear = apiRequest.TradingDaysPerYear,
                         MaxIterations = apiRequest.MaxIterations,
                         Tolerance = apiRequest.Tolerance
@@ -140,4 +139,5 @@ public static class PortfolioOptimizationEndpoints
         return endpoints;
     }
 }
+
 

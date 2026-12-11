@@ -16,7 +16,9 @@ public sealed record PortfolioOptimizationResult
 
     public required OptimizedPortfolio MinimumVariance { get; init; }
 
-    public required OptimizedPortfolio TargetReturn { get; init; }
+    public required OptimizedPortfolio MaximumReturn { get; init; }
 
     public required OptimizedPortfolio EqualWeightBenchmark { get; init; }
 }
+
+

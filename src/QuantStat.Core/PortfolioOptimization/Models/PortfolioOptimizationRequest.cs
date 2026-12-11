@@ -8,12 +8,11 @@ public sealed record PortfolioOptimizationRequest
 
     public double RiskFreeRateAnnual { get; init; }
 
-    public double? TargetReturnAnnual { get; init; }
-
     public int TradingDaysPerYear { get; init; } = 252;
 
     public int MaxIterations { get; init; } = 10_000;
 
     public double Tolerance { get; init; } = 1e-10;
 }
+
 

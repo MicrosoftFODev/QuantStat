@@ -214,8 +214,6 @@ function PortfolioPage() {
   const [riskFreeRate, setRiskFreeRate] =
     useState(3)
 
-  const [targetReturn, setTargetReturn] =
-    useState(10)
 
   const [defaultLoading, setDefaultLoading] =
     useState(true)
@@ -423,7 +421,6 @@ function PortfolioPage() {
         endDate,
         weightConstraints: constraints,
         riskFreeRateAnnual: riskFreeRate / 100,
-        targetReturnAnnual: targetReturn / 100,
         tradingDaysPerYear: 252,
       })
 
@@ -446,7 +443,7 @@ function PortfolioPage() {
     ? [
         response.result.maximumSharpe,
         response.result.minimumVariance,
-        response.result.targetReturn,
+        response.result.maximumReturn,
         response.result.equalWeightBenchmark,
       ]
     : []
@@ -791,18 +788,6 @@ function PortfolioPage() {
               onNumericValueChange={setRiskFreeRate}
             />
           </label>
-
-          <label>
-            <span>Target annual return</span>
-            <NumericInput
-              value={targetReturn}
-              suffix="%"
-              decimalScale={2}
-              minimum={-100}
-              maximum={1000}
-              onNumericValueChange={setTargetReturn}
-            />
-          </label>
         </div>
 
 
@@ -896,3 +881,5 @@ function PortfolioPage() {
 
 
 export default PortfolioPage
+
+

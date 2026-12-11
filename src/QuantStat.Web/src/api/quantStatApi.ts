@@ -1,4 +1,4 @@
-import type {
+﻿import type {
   DashboardResult,
   MarketMetadata,
 } from '../models/market'
@@ -178,7 +178,7 @@ export interface PortfolioOptimizationResult {
   currency: string
   maximumSharpe: OptimizedPortfolio
   minimumVariance: OptimizedPortfolio
-  targetReturn: OptimizedPortfolio
+  maximumReturn: OptimizedPortfolio
   equalWeightBenchmark: OptimizedPortfolio
 }
 
@@ -201,7 +201,6 @@ export interface PortfolioOptimizationRequest {
     maximumWeight: number
   }[]
   riskFreeRateAnnual: number
-  targetReturnAnnual: number | null
   tradingDaysPerYear: number
 }
 
@@ -280,3 +279,4 @@ export function optimizePortfolio(
     return response.json() as Promise<PortfolioOptimizationResponse>
   })
 }
+

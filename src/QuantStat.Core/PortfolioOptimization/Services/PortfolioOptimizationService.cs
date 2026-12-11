@@ -6,6 +6,7 @@ public sealed class PortfolioOptimizationService
 {
     private readonly MinimumVarianceOptimizer _minimumVarianceOptimizer = new();
     private readonly TargetReturnOptimizer _targetReturnOptimizer = new();
+    private readonly MaximumReturnOptimizer _maximumReturnOptimizer = new();
     private readonly MaximumSharpeOptimizer _maximumSharpeOptimizer = new();
     private readonly PortfolioMetricsCalculator _metricsCalculator = new();
 
@@ -18,8 +19,6 @@ public sealed class PortfolioOptimizationService
         ArgumentNullException.ThrowIfNull(assets);
         ArgumentNullException.ThrowIfNull(request);
 
-        if (request.TargetReturnAnnual is null)
-            throw new ArgumentException("A target annual return is required.");
 
         if (!request.Symbols.SequenceEqual(
                 dataset.Symbols,
@@ -111,7 +110,6 @@ public sealed class PortfolioOptimizationService
         string currency = currencies[0];
 
         double riskFreeRate = request.RiskFreeRateAnnual;
-        double targetReturn = request.TargetReturnAnnual.Value;
 
         double[] maximumSharpeWeights = _maximumSharpeOptimizer.Optimize(
             dataset,
@@ -128,11 +126,8 @@ public sealed class PortfolioOptimizationService
             minimumWeights,
             maximumWeights);
 
-        double[] targetReturnWeights = _targetReturnOptimizer.Optimize(
+        double[] maximumReturnWeights = _maximumReturnOptimizer.Optimize(
             dataset,
-            targetReturn,
-            request.MaxIterations,
-            request.Tolerance,
             minimumWeights,
             maximumWeights);
 
@@ -186,12 +181,15 @@ public sealed class PortfolioOptimizationService
             MinimumVariance = CreatePortfolio(
                 "Minimum Variance",
                 minimumVarianceWeights),
-            TargetReturn = CreatePortfolio(
-                "Target Return",
-                targetReturnWeights),
+            MaximumReturn = CreatePortfolio(
+                "Maximum Expected Return",
+                maximumReturnWeights),
             EqualWeightBenchmark = CreatePortfolio(
                 "Equal Weight Benchmark",
                 equalWeights)
         };
     }
 }
+
+
+
