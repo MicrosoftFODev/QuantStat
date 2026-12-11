@@ -870,3 +870,30 @@
     max-height: 260px;
   }
 }
+
+/* Consistent height for stock universe and selected assets */
+.portfolio-universe-list,
+.portfolio-selected-list {
+  height: 340px;
+  min-height: 340px;
+  max-height: 340px;
+  box-sizing: border-box;
+}
+
+/* Show approximately six portfolio allocations before scrolling */
+.portfolio-allocation-list {
+  max-height: 210px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 5px;
+  box-sizing: border-box;
+}
+
+@media (max-width: 520px) {
+  .portfolio-universe-list,
+  .portfolio-selected-list {
+    height: 260px;
+    min-height: 260px;
+    max-height: 260px;
+  }
+}
