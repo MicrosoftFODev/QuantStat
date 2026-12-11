@@ -1,5 +1,6 @@
-using Npgsql;
+﻿using Npgsql;
 using NpgsqlTypes;
+using QuantStat.Core.PortfolioOptimization.Models;
 
 namespace QuantStat.Api.Data.Supabase;
 
@@ -667,6 +668,222 @@ public sealed class MarketDataRepository
     }
 
     // ============================================================
+
+    // ============================================================
+    // PORTFOLIO OPTIMIZATION
+    // ============================================================
+
+    public async Task<IReadOnlyList<PortfolioAsset>> GetPortfolioAssetsAsync(
+        IReadOnlyCollection<string> symbols,
+        CancellationToken cancellationToken = default)
+    {
+        if (symbols.Count == 0)
+            throw new ArgumentException("At least one symbol is required.", nameof(symbols));
+
+        string[] normalizedSymbols = symbols
+            .Select(s => NormalizeRequired(s, nameof(symbols)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        await using var connection =
+            await _connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        const string sql = """
+            SELECT symbol, name, sector, currency
+            FROM public.instruments
+            WHERE is_active = TRUE
+              AND asset_class = 'us_equity'
+              AND symbol = ANY(@symbols);
+            """;
+
+        await using var command = new NpgsqlCommand(sql, connection);
+        command.Parameters.AddWithValue(
+            "symbols",
+            NpgsqlDbType.Array | NpgsqlDbType.Varchar,
+            normalizedSymbols);
+
+        await using var reader =
+            await command.ExecuteReaderAsync(cancellationToken);
+
+        var assets = new Dictionary<string, PortfolioAsset>(
+            StringComparer.OrdinalIgnoreCase);
+
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            string symbol = reader.GetString(0);
+
+            assets[symbol] = new PortfolioAsset
+            {
+                Symbol = symbol,
+                Name = reader.GetString(1),
+                Sector = reader.IsDBNull(2) ? null : reader.GetString(2),
+                Currency = reader.IsDBNull(3) ? "USD" : reader.GetString(3)
+            };
+        }
+
+        return normalizedSymbols
+            .Where(assets.ContainsKey)
+            .Select(symbol => assets[symbol])
+            .ToArray();
+    }
+
+
+    public async Task<(IReadOnlyList<PortfolioAsset> Assets, int TotalCount)>
+        SearchPortfolioUniverseAsync(
+            string? search,
+            int page = 1,
+            int pageSize = 25,
+            CancellationToken cancellationToken = default)
+    {
+        if (page < 1)
+            throw new ArgumentOutOfRangeException(nameof(page));
+
+        if (pageSize < 1 || pageSize > 100)
+            throw new ArgumentOutOfRangeException(nameof(pageSize));
+
+        string? searchPattern = string.IsNullOrWhiteSpace(search)
+            ? null
+            : $"%{search.Trim()}%";
+
+        int offset = checked((page - 1) * pageSize);
+
+        await using var connection =
+            await _connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        const string filterSql = """
+            FROM public.instruments
+            WHERE is_active = TRUE
+              AND asset_class = 'us_equity'
+              AND (
+                  @search IS NULL
+                  OR symbol ILIKE @search
+                  OR name ILIKE @search
+              )
+            """;
+
+        await using var countCommand = new NpgsqlCommand(
+            $"SELECT COUNT(*) {filterSql};",
+            connection);
+
+        countCommand.Parameters.AddWithValue(
+            "search",
+            NpgsqlDbType.Varchar,
+            (object?)searchPattern ?? DBNull.Value);
+
+        int totalCount = Convert.ToInt32(
+            await countCommand.ExecuteScalarAsync(cancellationToken));
+
+        const string sql = """
+            SELECT symbol, name, sector, currency
+            FROM public.instruments
+            WHERE is_active = TRUE
+              AND asset_class = 'us_equity'
+              AND (
+                  @search IS NULL
+                  OR symbol ILIKE @search
+                  OR name ILIKE @search
+              )
+            ORDER BY symbol
+            LIMIT @pageSize
+            OFFSET @offset;
+            """;
+
+        await using var command = new NpgsqlCommand(sql, connection);
+
+        command.Parameters.AddWithValue(
+            "search",
+            NpgsqlDbType.Varchar,
+            (object?)searchPattern ?? DBNull.Value);
+
+        command.Parameters.AddWithValue("pageSize", pageSize);
+        command.Parameters.AddWithValue("offset", offset);
+
+        await using var reader =
+            await command.ExecuteReaderAsync(cancellationToken);
+
+        var assets = new List<PortfolioAsset>();
+
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            assets.Add(new PortfolioAsset
+            {
+                Symbol = reader.GetString(0),
+                Name = reader.GetString(1),
+                Sector = reader.IsDBNull(2) ? null : reader.GetString(2),
+                Currency = reader.IsDBNull(3) ? "USD" : reader.GetString(3)
+            });
+        }
+
+        return (assets, totalCount);
+    }
+    public async Task<IReadOnlyList<HistoricalPrice>> GetPortfolioPricesAsync(
+        IReadOnlyCollection<string> symbols,
+        DateOnly startDate,
+        DateOnly endDate,
+        CancellationToken cancellationToken = default)
+    {
+        if (symbols.Count == 0)
+            throw new ArgumentException("At least one symbol is required.", nameof(symbols));
+
+        if (startDate >= endDate)
+            throw new ArgumentException("End date must be after start date.");
+
+        string[] normalizedSymbols = symbols
+            .Select(s => NormalizeRequired(s, nameof(symbols)))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        await using var connection =
+            await _connectionFactory.OpenConnectionAsync(cancellationToken);
+
+        const string sql = """
+            SELECT i.symbol, p.price_date, p.adjusted_close
+            FROM public.instruments i
+            INNER JOIN public.daily_prices p
+                ON p.instrument_id = i.id
+            WHERE i.is_active = TRUE
+              AND i.asset_class = 'us_equity'
+              AND i.symbol = ANY(@symbols)
+              AND p.price_date >= @start_date
+              AND p.price_date <= @end_date
+              AND p.adjusted_close > 0
+            ORDER BY p.price_date, i.symbol;
+            """;
+
+        await using var command = new NpgsqlCommand(sql, connection);
+
+        command.Parameters.AddWithValue(
+            "symbols",
+            NpgsqlDbType.Array | NpgsqlDbType.Varchar,
+            normalizedSymbols);
+
+        command.Parameters.AddWithValue(
+            "start_date",
+            NpgsqlDbType.Date,
+            startDate);
+
+        command.Parameters.AddWithValue(
+            "end_date",
+            NpgsqlDbType.Date,
+            endDate);
+
+        await using var reader =
+            await command.ExecuteReaderAsync(cancellationToken);
+
+        var prices = new List<HistoricalPrice>();
+
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            prices.Add(new HistoricalPrice
+            {
+                Symbol = reader.GetString(0),
+                Date = reader.GetFieldValue<DateOnly>(1),
+                AdjustedClose = Convert.ToDouble(reader.GetValue(2))
+            });
+        }
+
+        return prices;
+    }
     // HELPERS
     // ============================================================
 
@@ -759,3 +976,7 @@ public sealed record DailyPriceRecord
 public sealed record PriceUpsertResult(
     long Inserted,
     long Updated);
+
+
+
+

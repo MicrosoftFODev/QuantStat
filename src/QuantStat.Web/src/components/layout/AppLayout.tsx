@@ -1,5 +1,6 @@
-import {
+﻿import {
   Activity,
+  BriefcaseBusiness,
   BarChart3,
   BookOpen,
   ChartNoAxesCombined,
@@ -61,6 +62,11 @@ const navigation = [
     label: 'simulation',
     path: '/simulation',
     icon: Dices,
+  },
+  {
+    label: 'portfolio',
+    path: '/portfolio',
+    icon: BriefcaseBusiness,
   },
   {
     label: 'settings',
@@ -290,4 +296,8 @@ function AppLayout() {
 
 
 export default AppLayout
+
+
+
+
 

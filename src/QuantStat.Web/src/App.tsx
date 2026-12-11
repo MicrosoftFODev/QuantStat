@@ -1,4 +1,4 @@
-import SettingsPage
+﻿import SettingsPage
   from './features/settings/SettingsPage'
 
 import DictionaryPage
@@ -18,6 +18,9 @@ import PlaceholderPage
 
 import SimulationPage
   from './features/simulation/SimulationPage'
+
+import PortfolioPage
+  from './features/portfolio/PortfolioPage'
 
 import AppLayout
   from './components/layout/AppLayout'
@@ -112,6 +115,13 @@ function App() {
           }
         />
         <Route
+          path="/portfolio"
+          element={
+            <PortfolioPage />
+          }
+        />
+
+        <Route
           path="/settings"
           element={
             <SettingsPage />
@@ -137,3 +147,4 @@ function App() {
 
 
 export default App
+

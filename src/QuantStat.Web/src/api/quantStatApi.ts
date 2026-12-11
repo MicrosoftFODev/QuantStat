@@ -137,3 +137,146 @@ export function getDashboard(
     signal,
   )
 }
+export interface PortfolioAsset {
+  symbol: string
+  name: string
+  sector: string | null
+  currency: string
+}
+
+export interface PortfolioAllocation {
+  symbol: string
+  name: string
+  sector: string | null
+  weight: number
+}
+
+export interface PortfolioMetrics {
+  expectedReturnAnnual: number
+  varianceAnnual: number
+  volatilityAnnual: number
+  sharpeRatio: number
+  valueAtRisk95: number
+  valueAtRisk99: number
+  expectedShortfall95: number
+  expectedShortfall99: number
+  currency: string
+  riskMeasureHorizon: string
+}
+
+export interface OptimizedPortfolio {
+  strategy: string
+  allocations: PortfolioAllocation[]
+  metrics: PortfolioMetrics
+}
+
+export interface PortfolioOptimizationResult {
+  startDate: string
+  endDate: string
+  observationCount: number
+  assetCount: number
+  currency: string
+  maximumSharpe: OptimizedPortfolio
+  minimumVariance: OptimizedPortfolio
+  targetReturn: OptimizedPortfolio
+  equalWeightBenchmark: OptimizedPortfolio
+}
+
+export interface PortfolioUniverseResponse {
+  provider: string
+  items: PortfolioAsset[]
+  totalCount: number
+  page?: number
+  pageSize?: number
+  totalPages?: number
+}
+
+export interface PortfolioOptimizationRequest {
+  symbols: string[]
+  startDate: string
+  endDate: string
+  weightConstraints: {
+    symbol: string
+    minimumWeight: number
+    maximumWeight: number
+  }[]
+  riskFreeRateAnnual: number
+  targetReturnAnnual: number | null
+  tradingDaysPerYear: number
+}
+
+export interface PortfolioOptimizationResponse {
+  provider: string
+  currency: string
+  startDate: string
+  endDate: string
+  observations: number
+  assets: PortfolioAsset[]
+  result: PortfolioOptimizationResult
+}
+
+export function getDefaultPortfolioUniverse(
+  signal?: AbortSignal,
+): Promise<PortfolioUniverseResponse> {
+  return request<PortfolioUniverseResponse>(
+    '/api/portfolio/universe/default',
+    signal,
+  )
+}
+
+export function searchPortfolioUniverse(
+  search: string,
+  page = 1,
+  pageSize = 25,
+  signal?: AbortSignal,
+): Promise<PortfolioUniverseResponse> {
+  const query = new URLSearchParams({
+    search,
+    page: page.toString(),
+    pageSize: pageSize.toString(),
+  })
+
+  return request<PortfolioUniverseResponse>(
+    `/api/portfolio/universe?${query.toString()}`,
+    signal,
+  )
+}
+
+export function optimizePortfolio(
+  payload: PortfolioOptimizationRequest,
+  signal?: AbortSignal,
+): Promise<PortfolioOptimizationResponse> {
+  return fetch(
+    `${API_BASE_URL}/api/portfolio/optimize`,
+    {
+      method: 'POST',
+      signal,
+      headers: {
+        Accept: 'application/json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    },
+  ).then(async response => {
+    if (!response.ok) {
+      let message =
+        `Request failed with status ${response.status}.`
+
+      try {
+        const body = await response.json()
+        message =
+          body.error ??
+          body.detail ??
+          body.title ??
+          message
+      }
+      catch {
+        // Keep default message.
+      }
+
+      throw new Error(message)
+    }
+
+    return response.json() as Promise<PortfolioOptimizationResponse>
+  })
+}

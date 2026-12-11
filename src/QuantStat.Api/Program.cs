@@ -1,10 +1,12 @@
-using QuantStat.Api.Data.Supabase;
+﻿using QuantStat.Api.Data.Supabase;
 using QuantStat.Api.Auth;
+using QuantStat.Api.Endpoints;
 using QuantStat.Api.Providers.Alpaca;
 using QuantStat.Core.Abstractions;
 using QuantStat.Core.Dashboard;
 using QuantStat.Core.Markets.Models;
 using QuantStat.Core.Statistics;
+using QuantStat.Core.PortfolioOptimization.Services;
 
 var builder =
     WebApplication.CreateBuilder(args);
@@ -146,6 +148,8 @@ builder.Services.AddHttpClient<
 
 builder.Services.AddScoped<
     StatisticsService>();
+builder.Services.AddScoped<PortfolioOptimizationService>();
+builder.Services.AddScoped<PortfolioStatisticsService>();
 
 builder.Services.AddScoped<
     DashboardAnalysisService>();
@@ -183,6 +187,8 @@ app.UseCors(
 
 
 app.MapGoogleAuthEndpoints();
+app.MapPortfolioOptimizationEndpoints();
+app.MapPortfolioUniverseEndpoints();
 app.MapGet(
     "/api/health",
     () =>
@@ -851,3 +857,6 @@ static IResult ProviderProblem(
         statusCode:
             StatusCodes.Status502BadGateway);
 }
+
+
+
