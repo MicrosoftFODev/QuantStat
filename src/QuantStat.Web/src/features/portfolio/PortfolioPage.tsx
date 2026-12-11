@@ -1,4 +1,4 @@
-﻿import {
+import {
   useEffect,
   useMemo,
   useState,
@@ -43,6 +43,33 @@ interface WeightBounds {
 const DEFAULT_START_DATE = '2023-12-11'
 const DEFAULT_END_DATE = '2026-12-10'
 const PAGE_SIZE = 25
+
+const OPTIMIZATION_STAGES = [
+  {
+    title: 'Preparing market data',
+    description: 'Loading adjusted prices and aligning historical trading dates.',
+  },
+  {
+    title: 'Estimating expected returns',
+    description: 'Calculating daily returns and annualized expected performance.',
+  },
+  {
+    title: 'Measuring portfolio risk',
+    description: 'Estimating asset variances and the covariance matrix.',
+  },
+  {
+    title: 'Applying allocation constraints',
+    description: 'Validating individual minimum and maximum asset weights.',
+  },
+  {
+    title: 'Finding optimal allocations',
+    description: 'Solving the portfolio optimization models.',
+  },
+  {
+    title: 'Analyzing portfolio performance',
+    description: 'Comparing risk, return and risk-adjusted performance.',
+  },
+]
 
 
 function formatPercent(value: number): string {
@@ -239,6 +266,21 @@ function PortfolioPage() {
 
 
   useEffect(() => {
+    if (!optimizationLoading) {
+      setOptimizationStage(0)
+      return
+    }
+
+    const interval = window.setInterval(() => {
+      setOptimizationStage(current =>
+        (current + 1) % OPTIMIZATION_STAGES.length,
+      )
+    }, 2200)
+
+    return () => window.clearInterval(interval)
+  }, [optimizationLoading])
+
+  useEffect(() => {
     const controller = new AbortController()
 
     async function loadDefaults() {
@@ -274,6 +316,21 @@ function PortfolioPage() {
     return () => controller.abort()
   }, [])
 
+
+  useEffect(() => {
+    if (!optimizationLoading) {
+      setOptimizationStage(0)
+      return
+    }
+
+    const interval = window.setInterval(() => {
+      setOptimizationStage(current =>
+        (current + 1) % OPTIMIZATION_STAGES.length,
+      )
+    }, 2200)
+
+    return () => window.clearInterval(interval)
+  }, [optimizationLoading])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -734,7 +791,7 @@ function PortfolioPage() {
 
           <div className="portfolio-selection-footer">
             <span>
-              Long-only · Fully invested · No leverage
+              Long-only � Fully invested � No leverage
             </span>
 
             <button
@@ -808,7 +865,7 @@ function PortfolioPage() {
           <div>
             <strong>252 trading days per year</strong>
             <span>
-              Daily simple returns · Adjusted close · Annualized statistics
+              Daily simple returns � Adjusted close � Annualized statistics
             </span>
           </div>
 
@@ -837,6 +894,45 @@ function PortfolioPage() {
         </div>
 
 
+        {optimizationLoading && (
+          <div
+            className="portfolio-progress-panel"
+            role="status"
+            aria-live="polite"
+          >
+            <div className="portfolio-progress-header">
+              <div>
+                <span className="portfolio-progress-eyebrow">
+                  QUANTSTAT OPTIMIZATION ENGINE
+                </span>
+
+                <h3>
+                  {OPTIMIZATION_STAGES[optimizationStage].title}
+                </h3>
+
+                <p>
+                  {OPTIMIZATION_STAGES[optimizationStage].description}
+                </p>
+              </div>
+
+              <div className="portfolio-progress-indicator">
+                <RefreshCw className="spin" size={19} />
+                <span>PROCESSING</span>
+              </div>
+            </div>
+
+            <div className="portfolio-progress-track">
+              <div className="portfolio-progress-bar" />
+            </div>
+
+            <div className="portfolio-progress-footer">
+              <span>
+                Stage {optimizationStage + 1} of {OPTIMIZATION_STAGES.length}
+              </span>
+              <span>Analyzing {selectedAssets.length} assets</span>
+            </div>
+          </div>
+        )}
         {optimizationError && (
           <div className="portfolio-error">
             {optimizationError}
@@ -858,8 +954,8 @@ function PortfolioPage() {
 
               <p>
                 {response.observations.toLocaleString()} aligned
-                daily observations · {response.assets.length} assets
-                · {response.currency}
+                daily observations � {response.assets.length} assets
+                � {response.currency}
               </p>
             </div>
           </div>
@@ -935,11 +1031,11 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  w = (w₁, w₂, ..., wₙ)
+                  w = (w1, w2, ..., w?)
                   <br />
-                  ∑ wᵢ = 1
+                  ? w? = 1
                   <br />
-                  wᵢ ≥ 0
+                  w? = 0
                 </div>
 
                 <p>
@@ -952,23 +1048,23 @@ function PortfolioPage() {
               <section className="portfolio-math-section">
                 <h3>2. Expected return and portfolio risk</h3>
                 <p>
-                  Let μ represent the vector of annualized expected
-                  asset returns and Σ the annualized covariance
+                  Let � represent the vector of annualized expected
+                  asset returns and S the annualized covariance
                   matrix of asset returns.
                 </p>
 
                 <div className="portfolio-math-formula">
                   Expected portfolio return:
                   <br />
-                  μₚ = wᵀμ
+                  �? = w?�
                   <br /><br />
                   Portfolio variance:
                   <br />
-                  σₚ² = wᵀΣw
+                  s?� = w?Sw
                   <br /><br />
                   Portfolio volatility:
                   <br />
-                  σₚ = √(wᵀΣw)
+                  s? = v(w?Sw)
                 </div>
 
                 <p>
@@ -985,7 +1081,7 @@ function PortfolioPage() {
 
                 <h4>Equal Weight</h4>
                 <div className="portfolio-math-formula">
-                  wᵢ = 1 / N
+                  w? = 1 / N
                 </div>
                 <p>
                   Allocates the same proportion to every selected
@@ -996,18 +1092,18 @@ function PortfolioPage() {
 
                 <h4>Maximum Sharpe Ratio</h4>
                 <div className="portfolio-math-formula">
-                  Maximize: (μₚ − rᶠ) / σₚ
+                  Maximize: (�? - r?) / s?
                 </div>
                 <p>
                   Finds the portfolio with the highest expected
                   excess return per unit of volatility. The risk-free
-                  rate rᶠ is the annual rate supplied in the
+                  rate r? is the annual rate supplied in the
                   optimization settings.
                 </p>
 
                 <h4>Minimum Variance</h4>
                 <div className="portfolio-math-formula">
-                  Minimize: wᵀΣw
+                  Minimize: w?Sw
                 </div>
                 <p>
                   Finds the allocation with the lowest estimated
@@ -1017,7 +1113,7 @@ function PortfolioPage() {
 
                 <h4>Maximum Expected Return</h4>
                 <div className="portfolio-math-formula">
-                  Maximize: wᵀμ
+                  Maximize: w?�
                 </div>
                 <p>
                   Allocates capital to maximize estimated annual
@@ -1030,11 +1126,11 @@ function PortfolioPage() {
               <section className="portfolio-math-section">
                 <h3>4. Portfolio constraints</h3>
                 <div className="portfolio-math-formula">
-                  ∑ wᵢ = 1
+                  ? w? = 1
                   <br />
-                  0 ≤ wᵢ
+                  0 = w?
                   <br />
-                  minimumᵢ ≤ wᵢ ≤ maximumᵢ
+                  minimum? = w? = maximum?
                 </div>
                 <p>
                   The optimized portfolios are fully invested and
@@ -1061,7 +1157,7 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  rᵢ,ₜ = (Pᵢ,ₜ / Pᵢ,ₜ₋₁) − 1
+                  r?,? = (P?,? / P?,??1) - 1
                 </div>
 
                 <p>
@@ -1071,11 +1167,11 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  Annual expected return = 252 × daily mean return
+                  Annual expected return = 252 � daily mean return
                   <br /><br />
-                  Annual covariance = 252 × daily covariance
+                  Annual covariance = 252 � daily covariance
                   <br /><br />
-                  Annual volatility = √252 × daily standard deviation
+                  Annual volatility = v252 � daily standard deviation
                 </div>
 
                 <p>
@@ -1095,7 +1191,7 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  VaR: loss quantile at confidence level α
+                  VaR: loss quantile at confidence level a
                   <br /><br />
                   ES: expected loss conditional on exceeding VaR
                 </div>
@@ -1119,11 +1215,11 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  Minimize: wᵀΣw
+                  Minimize: w?Sw
                   <br />
-                  Subject to: wᵀμ = target return
+                  Subject to: w?� = target return
                   <br />
-                  ∑ wᵢ = 1, subject to allocation constraints
+                  ? w? = 1, subject to allocation constraints
                 </div>
 
                 <p>
@@ -1152,6 +1248,7 @@ function PortfolioPage() {
 
 
 export default PortfolioPage
+
 
 
 

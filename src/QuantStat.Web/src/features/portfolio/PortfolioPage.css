@@ -913,3 +913,102 @@
   }
 }
 
+
+/* Optimization progress panel */
+.portfolio-progress-panel {
+  margin-top: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  animation: portfolio-progress-enter 0.3s ease-out;
+}
+
+.portfolio-progress-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.portfolio-progress-eyebrow {
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.portfolio-progress-header h3 {
+  margin: 9px 0 5px;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.portfolio-progress-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.portfolio-progress-indicator {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.portfolio-progress-track {
+  height: 5px;
+  margin-top: 22px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--border);
+}
+
+.portfolio-progress-bar {
+  width: 35%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: portfolio-progress-slide 1.6s ease-in-out infinite;
+}
+
+.portfolio-progress-footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 11px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+@keyframes portfolio-progress-slide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+@keyframes portfolio-progress-enter {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 520px) {
+  .portfolio-progress-header {
+    flex-direction: column;
+  }
+}
