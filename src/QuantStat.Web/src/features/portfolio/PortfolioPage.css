@@ -676,3 +676,175 @@
     gap: 7px;
   }
 }
+
+/* Math & Methodology */
+.portfolio-math-help-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex-shrink: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.portfolio-math-help-button:hover {
+  border-color: var(--accent);
+  background: var(--surface-hover, var(--surface));
+}
+
+.portfolio-math-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(3, 8, 18, 0.78);
+  backdrop-filter: blur(7px);
+}
+
+.portfolio-math-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  max-height: min(86vh, 900px);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+}
+
+.portfolio-math-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 26px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.portfolio-math-modal-header h2 {
+  margin: 7px 0 6px;
+  font-size: 22px;
+  letter-spacing: -0.5px;
+}
+
+.portfolio-math-modal-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.portfolio-math-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.portfolio-math-close:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+
+.portfolio-math-modal-content {
+  overflow-y: auto;
+  padding: 8px 26px 26px;
+}
+
+.portfolio-math-section {
+  padding: 19px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.portfolio-math-section h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.portfolio-math-section h4 {
+  margin: 18px 0 8px;
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.portfolio-math-section p {
+  margin: 9px 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+.portfolio-math-formula {
+  padding: 13px 16px;
+  margin: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--background, rgba(0, 0, 0, 0.12));
+  color: var(--text);
+  font-family: "Cambria Math", "Times New Roman", serif;
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.portfolio-math-disclaimer {
+  padding: 14px 16px;
+  margin-top: 20px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.portfolio-math-disclaimer strong {
+  color: var(--text);
+}
+
+@media (max-width: 600px) {
+  .portfolio-page-header {
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .portfolio-math-help-button {
+    padding: 9px 11px;
+  }
+
+  .portfolio-math-modal-backdrop {
+    padding: 10px;
+  }
+
+  .portfolio-math-modal {
+    max-height: 92vh;
+    border-radius: 14px;
+  }
+
+  .portfolio-math-modal-header {
+    padding: 19px 18px 16px;
+  }
+
+  .portfolio-math-modal-content {
+    padding: 5px 18px 20px;
+  }
+}
