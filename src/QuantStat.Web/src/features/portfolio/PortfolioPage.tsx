@@ -253,6 +253,8 @@ function PortfolioPage() {
   const [optimizationLoading, setOptimizationLoading] =
     useState(false)
 
+  const [optimizationStage, setOptimizationStage] = useState<number>(0)
+
   const [pageError, setPageError] =
     useState<string | null>(null)
 
@@ -317,20 +319,6 @@ function PortfolioPage() {
   }, [])
 
 
-  useEffect(() => {
-    if (!optimizationLoading) {
-      setOptimizationStage(0)
-      return
-    }
-
-    const interval = window.setInterval(() => {
-      setOptimizationStage(current =>
-        (current + 1) % OPTIMIZATION_STAGES.length,
-      )
-    }, 2200)
-
-    return () => window.clearInterval(interval)
-  }, [optimizationLoading])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -791,7 +779,7 @@ function PortfolioPage() {
 
           <div className="portfolio-selection-footer">
             <span>
-              Long-only � Fully invested � No leverage
+              Long-only Â· Fully invested Â· No leverage
             </span>
 
             <button
@@ -865,7 +853,7 @@ function PortfolioPage() {
           <div>
             <strong>252 trading days per year</strong>
             <span>
-              Daily simple returns � Adjusted close � Annualized statistics
+              Daily simple returns Â· Adjusted close Â· Annualized statistics
             </span>
           </div>
 
@@ -954,8 +942,8 @@ function PortfolioPage() {
 
               <p>
                 {response.observations.toLocaleString()} aligned
-                daily observations � {response.assets.length} assets
-                � {response.currency}
+                daily observations Â· {response.assets.length} assets
+                Â· {response.currency}
               </p>
             </div>
           </div>
@@ -1048,7 +1036,7 @@ function PortfolioPage() {
               <section className="portfolio-math-section">
                 <h3>2. Expected return and portfolio risk</h3>
                 <p>
-                  Let � represent the vector of annualized expected
+                  Let Âµ represent the vector of annualized expected
                   asset returns and S the annualized covariance
                   matrix of asset returns.
                 </p>
@@ -1056,11 +1044,11 @@ function PortfolioPage() {
                 <div className="portfolio-math-formula">
                   Expected portfolio return:
                   <br />
-                  �? = w?�
+                  Âµ? = w?Âµ
                   <br /><br />
                   Portfolio variance:
                   <br />
-                  s?� = w?Sw
+                  s?Â² = w?Sw
                   <br /><br />
                   Portfolio volatility:
                   <br />
@@ -1092,7 +1080,7 @@ function PortfolioPage() {
 
                 <h4>Maximum Sharpe Ratio</h4>
                 <div className="portfolio-math-formula">
-                  Maximize: (�? - r?) / s?
+                  Maximize: (Âµ? - r?) / s?
                 </div>
                 <p>
                   Finds the portfolio with the highest expected
@@ -1113,7 +1101,7 @@ function PortfolioPage() {
 
                 <h4>Maximum Expected Return</h4>
                 <div className="portfolio-math-formula">
-                  Maximize: w?�
+                  Maximize: w?Âµ
                 </div>
                 <p>
                   Allocates capital to maximize estimated annual
@@ -1167,11 +1155,11 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  Annual expected return = 252 � daily mean return
+                  Annual expected return = 252 Ã— daily mean return
                   <br /><br />
-                  Annual covariance = 252 � daily covariance
+                  Annual covariance = 252 Ã— daily covariance
                   <br /><br />
-                  Annual volatility = v252 � daily standard deviation
+                  Annual volatility = v252 Ã— daily standard deviation
                 </div>
 
                 <p>
@@ -1217,7 +1205,7 @@ function PortfolioPage() {
                 <div className="portfolio-math-formula">
                   Minimize: w?Sw
                   <br />
-                  Subject to: w?� = target return
+                  Subject to: w?Âµ = target return
                   <br />
                   ? w? = 1, subject to allocation constraints
                 </div>
@@ -1248,6 +1236,8 @@ function PortfolioPage() {
 
 
 export default PortfolioPage
+
+
 
 
 
