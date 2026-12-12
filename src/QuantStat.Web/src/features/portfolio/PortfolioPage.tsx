@@ -779,7 +779,7 @@ function PortfolioPage() {
 
           <div className="portfolio-selection-footer">
             <span>
-              Long-only Ã‚Â· Fully invested Ã‚Â· No leverage
+              Long-only · Fully invested · No leverage
             </span>
 
             <button
@@ -853,7 +853,7 @@ function PortfolioPage() {
           <div>
             <strong>252 trading days per year</strong>
             <span>
-              Daily simple returns Ã‚Â· Adjusted close Ã‚Â· Annualized statistics
+              Daily simple returns · Adjusted close · Annualized statistics
             </span>
           </div>
 
@@ -942,8 +942,8 @@ function PortfolioPage() {
 
               <p>
                 {response.observations.toLocaleString()} aligned
-                daily observations Ã‚Â· {response.assets.length} assets
-                Ã‚Â· {response.currency}
+                daily observations · {response.assets.length} assets
+                · {response.currency}
               </p>
             </div>
           </div>
@@ -1009,7 +1009,6 @@ function PortfolioPage() {
             </div>
 
             <div className="portfolio-math-modal-content">
-
               <section className="portfolio-math-section">
                 <h3>1. Portfolio representation</h3>
                 <p>
@@ -1019,11 +1018,11 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  w = (w1, w2, ..., w?)
+                  w = (w₁, w₂, …, wₙ)ᵀ
                   <br />
-                  ? w? = 1
+                  ∑ᵢ₌₁ⁿ wᵢ = 1
                   <br />
-                  w? = 0
+                  wᵢ ≥ 0, for all i
                 </div>
 
                 <p>
@@ -1036,23 +1035,23 @@ function PortfolioPage() {
               <section className="portfolio-math-section">
                 <h3>2. Expected return and portfolio risk</h3>
                 <p>
-                  Let Ã‚Âµ represent the vector of annualized expected
-                  asset returns and S the annualized covariance
+                  Let μ represent the vector of annualized expected
+                  asset returns and Σ the annualized covariance
                   matrix of asset returns.
                 </p>
 
                 <div className="portfolio-math-formula">
                   Expected portfolio return:
                   <br />
-                  Ã‚Âµ? = w?Ã‚Âµ
+                  μₚ = wᵀμ
                   <br /><br />
                   Portfolio variance:
                   <br />
-                  s?Ã‚Â² = w?Sw
+                  σₚ² = wᵀΣw
                   <br /><br />
                   Portfolio volatility:
                   <br />
-                  s? = v(w?Sw)
+                  σₚ = √(wᵀΣw)
                 </div>
 
                 <p>
@@ -1069,7 +1068,7 @@ function PortfolioPage() {
 
                 <h4>Equal Weight</h4>
                 <div className="portfolio-math-formula">
-                  w? = 1 / N
+                  wᵢ = 1 / N
                 </div>
                 <p>
                   Allocates the same proportion to every selected
@@ -1080,18 +1079,18 @@ function PortfolioPage() {
 
                 <h4>Maximum Sharpe Ratio</h4>
                 <div className="portfolio-math-formula">
-                  Maximize: (Ã‚Âµ? - r?) / s?
+                  Maximize: (wᵀμ − rᶠ) / √(wᵀΣw)
                 </div>
                 <p>
                   Finds the portfolio with the highest expected
                   excess return per unit of volatility. The risk-free
-                  rate r? is the annual rate supplied in the
+                  rate rᶠ is the annual rate supplied in the
                   optimization settings.
                 </p>
 
                 <h4>Minimum Variance</h4>
                 <div className="portfolio-math-formula">
-                  Minimize: w?Sw
+                  Minimize: wᵀΣw
                 </div>
                 <p>
                   Finds the allocation with the lowest estimated
@@ -1101,7 +1100,7 @@ function PortfolioPage() {
 
                 <h4>Maximum Expected Return</h4>
                 <div className="portfolio-math-formula">
-                  Maximize: w?Ã‚Âµ
+                  Maximize: wᵀμ
                 </div>
                 <p>
                   Allocates capital to maximize estimated annual
@@ -1114,11 +1113,11 @@ function PortfolioPage() {
               <section className="portfolio-math-section">
                 <h3>4. Portfolio constraints</h3>
                 <div className="portfolio-math-formula">
-                  ? w? = 1
+                  ∑ᵢ₌₁ⁿ wᵢ = 1
                   <br />
-                  0 = w?
+                  wᵢ ≥ 0
                   <br />
-                  minimum? = w? = maximum?
+                  wᵢ minimum ≤ wᵢ ≤ wᵢ maximum
                 </div>
                 <p>
                   The optimized portfolios are fully invested and
@@ -1145,7 +1144,7 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  r?,? = (P?,? / P?,??1) - 1
+                  rᵢ,ₜ = (Pᵢ,ₜ / Pᵢ,ₜ₋₁) − 1
                 </div>
 
                 <p>
@@ -1155,11 +1154,11 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  Annual expected return = 252 Ãƒâ€” daily mean return
+                  Annual expected return = 252 × daily mean return
                   <br /><br />
-                  Annual covariance = 252 Ãƒâ€” daily covariance
+                  Annual covariance = 252 × daily covariance
                   <br /><br />
-                  Annual volatility = v252 Ãƒâ€” daily standard deviation
+                  Annual volatility = √252 × daily standard deviation
                 </div>
 
                 <p>
@@ -1179,9 +1178,9 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  VaR: loss quantile at confidence level a
+                  VaR at confidence level α: loss quantile
                   <br /><br />
-                  ES: expected loss conditional on exceeding VaR
+                  ES at confidence level α: expected tail loss beyond VaR
                 </div>
 
                 <p>
@@ -1203,11 +1202,13 @@ function PortfolioPage() {
                 </p>
 
                 <div className="portfolio-math-formula">
-                  Minimize: w?Sw
+                  Minimize: wᵀΣw
                   <br />
-                  Subject to: w?Ã‚Âµ = target return
+                  Subject to: wᵀμ = target return
                   <br />
-                  ? w? = 1, subject to allocation constraints
+                  ∑ᵢ₌₁ⁿ wᵢ = 1
+                  <br />
+                  Subject to the allocation constraints
                 </div>
 
                 <p>
@@ -1224,7 +1225,6 @@ function PortfolioPage() {
                 They are mathematical outputs, not guarantees of
                 future returns.
               </div>
-
             </div>
           </section>
         </div>
