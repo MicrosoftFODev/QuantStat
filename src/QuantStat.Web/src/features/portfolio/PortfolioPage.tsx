@@ -514,6 +514,11 @@ function PortfolioPage() {
     sharpeRatio: point.metrics.sharpeRatio,
   })) ?? []
 
+  const feasiblePortfolioChartData = response?.result.feasiblePortfolios.map(point => ({
+    x: point.metrics.volatilityAnnual,
+    y: point.metrics.expectedReturnAnnual,
+    sharpeRatio: point.metrics.sharpeRatio,
+  })) ?? []
   const minimumVarianceMarker = response
     ? [{
         x: response.result.minimumVariance.metrics.volatilityAnnual,
@@ -1003,7 +1008,7 @@ function PortfolioPage() {
                 </div>
 
                 <div className="portfolio-frontier-badge">
-                  {frontierChartData.length} portfolios sampled
+                  {feasiblePortfolioChartData.length.toLocaleString()} feasible portfolios sampled
                 </div>
               </div>
 
@@ -1075,6 +1080,18 @@ function PortfolioPage() {
                       wrapperStyle={{ fontSize: 11, color: "var(--muted)" }}
                     />
 
+                    <Scatter
+                      data={feasiblePortfolioChartData}
+                      dataKey="y"
+                      xAxisId={0}
+                      yAxisId={0}
+                      name="Feasible portfolios"
+                      fill="#94a3b8"
+                      fillOpacity={0.28}
+                      shape="circle"
+                      r={2}
+                      isAnimationActive={false}
+                    />
                     <Line
                       type="monotone"
                       dataKey="y"
@@ -1090,17 +1107,23 @@ function PortfolioPage() {
                     <Scatter
                       data={minimumVarianceMarker}
                       dataKey="y"
+                      xAxisId={0}
+                      yAxisId={0}
                       name="Minimum Variance"
                       fill="#60a5fa"
                       shape="circle"
+                      r={7}
                     />
 
                     <Scatter
                       data={maximumSharpeMarker}
                       dataKey="y"
+                      xAxisId={0}
+                      yAxisId={0}
                       name="Maximum Sharpe"
                       fill="#f59e0b"
                       shape="diamond"
+                      r={8}
                     />
                   </ComposedChart>
                 </ResponsiveContainer>
@@ -1401,6 +1424,7 @@ function PortfolioPage() {
 
 
 export default PortfolioPage
+
 
 
 

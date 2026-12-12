@@ -21,4 +21,7 @@ public sealed record PortfolioOptimizationResult
     public required OptimizedPortfolio EqualWeightBenchmark { get; init; }
 
     public required IReadOnlyList<EfficientFrontierPoint> EfficientFrontier { get; init; }
+
+    public required IReadOnlyList<FeasiblePortfolioPoint> FeasiblePortfolios { get; init; }
 }
+

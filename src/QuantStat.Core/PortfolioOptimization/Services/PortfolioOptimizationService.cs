@@ -10,6 +10,7 @@ public sealed class PortfolioOptimizationService
     private readonly MaximumSharpeOptimizer _maximumSharpeOptimizer = new();
     private readonly PortfolioMetricsCalculator _metricsCalculator = new();
     private readonly EfficientFrontierOptimizer _efficientFrontierOptimizer = new();
+    private readonly FeasiblePortfolioSampler _feasiblePortfolioSampler = new();
 
     public PortfolioOptimizationResult Optimize(
         PortfolioReturnDataset dataset,
@@ -141,6 +142,13 @@ public sealed class PortfolioOptimizationService
                 maximumWeights,
                 currency: currency);
 
+        IReadOnlyList<FeasiblePortfolioPoint> feasiblePortfolios =
+            _feasiblePortfolioSampler.Sample(
+                dataset,
+                riskFreeRate,
+                minimumWeights,
+                maximumWeights,
+                currency: currency);
         // Comparison benchmark only: equal weights are not optimized
         // and are not subject to user-defined allocation constraints.
         double[] equalWeights = Enumerable
@@ -197,10 +205,15 @@ public sealed class PortfolioOptimizationService
             EqualWeightBenchmark = CreatePortfolio(
                 "Equal Weight Benchmark",
                 equalWeights),
-            EfficientFrontier = efficientFrontier
+            EfficientFrontier = efficientFrontier,
+            FeasiblePortfolios = feasiblePortfolios
         };
     }
 }
+
+
+
+
 
 
 

@@ -176,6 +176,9 @@ export interface EfficientFrontierPoint {
   metrics: PortfolioMetrics
 }
 
+export interface FeasiblePortfolioPoint {
+  metrics: PortfolioMetrics
+}
 export interface PortfolioOptimizationResult {
   startDate: string
   endDate: string
@@ -187,6 +190,7 @@ export interface PortfolioOptimizationResult {
   maximumReturn: OptimizedPortfolio
   equalWeightBenchmark: OptimizedPortfolio
   efficientFrontier: EfficientFrontierPoint[]
+  feasiblePortfolios: FeasiblePortfolioPoint[]
 }
 
 export interface PortfolioUniverseResponse {
@@ -286,5 +290,6 @@ export function optimizePortfolio(
     return response.json() as Promise<PortfolioOptimizationResponse>
   })
 }
+
 
 
