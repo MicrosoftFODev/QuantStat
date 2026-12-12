@@ -1,4 +1,4 @@
-﻿namespace QuantStat.Core.PortfolioOptimization.Models;
+namespace QuantStat.Core.PortfolioOptimization.Models;
 
 public sealed record PortfolioOptimizationResult
 {
@@ -19,6 +19,6 @@ public sealed record PortfolioOptimizationResult
     public required OptimizedPortfolio MaximumReturn { get; init; }
 
     public required OptimizedPortfolio EqualWeightBenchmark { get; init; }
+
+    public required IReadOnlyList<EfficientFrontierPoint> EfficientFrontier { get; init; }
 }
-
-

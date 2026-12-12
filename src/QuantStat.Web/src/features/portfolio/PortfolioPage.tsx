@@ -29,6 +29,18 @@ import type {
   OptimizedPortfolio,
 } from '../../api/quantStatApi'
 
+
+import {
+  CartesianGrid,
+  ComposedChart,
+  Legend,
+  Line,
+  ResponsiveContainer,
+  Scatter,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts'
 import NumericInput from '../../components/inputs/NumericInput'
 
 import './PortfolioPage.css'
@@ -496,6 +508,25 @@ function PortfolioPage() {
         response.result.equalWeightBenchmark,
       ]
     : []
+  const frontierChartData = response?.result.efficientFrontier.map(point => ({
+    x: point.metrics.volatilityAnnual,
+    y: point.metrics.expectedReturnAnnual,
+    sharpeRatio: point.metrics.sharpeRatio,
+  })) ?? []
+
+  const minimumVarianceMarker = response
+    ? [{
+        x: response.result.minimumVariance.metrics.volatilityAnnual,
+        y: response.result.minimumVariance.metrics.expectedReturnAnnual,
+      }]
+    : []
+
+  const maximumSharpeMarker = response
+    ? [{
+        x: response.result.maximumSharpe.metrics.volatilityAnnual,
+        y: response.result.maximumSharpe.metrics.expectedReturnAnnual,
+      }]
+    : []
 
 
   return (
@@ -957,6 +988,140 @@ function PortfolioPage() {
               />
             ))}
           </div>
+          {frontierChartData.length > 0 && (
+            <section className="portfolio-frontier-panel">
+              <div className="portfolio-frontier-heading">
+                <div>
+                  <div className="portfolio-eyebrow">
+                    RISK / RETURN ANALYSIS
+                  </div>
+                  <h3>Efficient frontier</h3>
+                  <p>
+                    Optimal risk-return combinations under your portfolio
+                    allocation constraints.
+                  </p>
+                </div>
+
+                <div className="portfolio-frontier-badge">
+                  {frontierChartData.length} portfolios sampled
+                </div>
+              </div>
+
+              <div className="portfolio-frontier-chart">
+                <ResponsiveContainer width="100%" height="100%">
+                  <ComposedChart
+                    data={frontierChartData}
+                    margin={{ top: 16, right: 22, bottom: 12, left: 8 }}
+                  >
+                    <CartesianGrid
+                      stroke="var(--border)"
+                      strokeDasharray="3 5"
+                      vertical={false}
+                    />
+
+                    <XAxis
+                      type="number"
+                      dataKey="x"
+                      name="Volatility"
+                      tickFormatter={formatPercent}
+                      tick={{ fill: "var(--muted)", fontSize: 11 }}
+                      axisLine={{ stroke: "var(--border)" }}
+                      tickLine={false}
+                      domain={["auto", "auto"]}
+                      label={{
+                        value: "Annualized volatility",
+                        position: "insideBottom",
+                        offset: -5,
+                        fill: "var(--muted)",
+                        fontSize: 11,
+                      }}
+                    />
+
+                    <YAxis
+                      type="number"
+                      dataKey="y"
+                      name="Expected return"
+                      tickFormatter={formatPercent}
+                      tick={{ fill: "var(--muted)", fontSize: 11 }}
+                      axisLine={false}
+                      tickLine={false}
+                      width={64}
+                      domain={["auto", "auto"]}
+                    />
+
+                    <Tooltip
+                      cursor={{ stroke: "var(--muted)", strokeDasharray: "4 4" }}
+                      formatter={(value, name) => [
+                        formatPercent(Number(value)),
+                        String(name),
+                      ]}
+                      labelFormatter={(value) =>
+                        `Annualized volatility: ${formatPercent(Number(value))}`
+                      }
+                      contentStyle={{
+                        background: "var(--surface)",
+                        border: "1px solid var(--border)",
+                        borderRadius: 10,
+                        color: "var(--text)",
+                        fontSize: 12,
+                        boxShadow: "0 8px 24px rgba(0,0,0,0.18)",
+                      }}
+                    />
+
+                    <Legend
+                      verticalAlign="top"
+                      align="right"
+                      height={36}
+                      wrapperStyle={{ fontSize: 11, color: "var(--muted)" }}
+                    />
+
+                    <Line
+                      type="monotone"
+                      dataKey="y"
+                      name="Efficient frontier"
+                      stroke="#34d399"
+                      strokeWidth={2.8}
+                      dot={false}
+                      activeDot={{ r: 5, strokeWidth: 0 }}
+                      isAnimationActive={true}
+                      animationDuration={900}
+                    />
+
+                    <Scatter
+                      data={minimumVarianceMarker}
+                      dataKey="y"
+                      name="Minimum Variance"
+                      fill="#60a5fa"
+                      shape="circle"
+                    />
+
+                    <Scatter
+                      data={maximumSharpeMarker}
+                      dataKey="y"
+                      name="Maximum Sharpe"
+                      fill="#f59e0b"
+                      shape="diamond"
+                    />
+                  </ComposedChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="portfolio-frontier-footer">
+                <span>
+                  <i className="frontier-dot frontier-dot-minimum" />
+                  Minimum Variance
+                </span>
+                <span>
+                  <i className="frontier-dot frontier-dot-sharpe" />
+                  Maximum Sharpe
+                </span>
+                <span>
+                  <i className="frontier-line" />
+                  Efficient Frontier
+                </span>
+              </div>
+            </section>
+          )}
 
 
           <div className="portfolio-methodology-note">

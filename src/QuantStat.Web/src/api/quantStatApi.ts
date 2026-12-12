@@ -1,4 +1,4 @@
-﻿import type {
+import type {
   DashboardResult,
   MarketMetadata,
 } from '../models/market'
@@ -170,6 +170,12 @@ export interface OptimizedPortfolio {
   metrics: PortfolioMetrics
 }
 
+export interface EfficientFrontierPoint {
+  targetReturnAnnual: number
+  allocations: PortfolioAllocation[]
+  metrics: PortfolioMetrics
+}
+
 export interface PortfolioOptimizationResult {
   startDate: string
   endDate: string
@@ -180,6 +186,7 @@ export interface PortfolioOptimizationResult {
   minimumVariance: OptimizedPortfolio
   maximumReturn: OptimizedPortfolio
   equalWeightBenchmark: OptimizedPortfolio
+  efficientFrontier: EfficientFrontierPoint[]
 }
 
 export interface PortfolioUniverseResponse {
@@ -279,4 +286,5 @@ export function optimizePortfolio(
     return response.json() as Promise<PortfolioOptimizationResponse>
   })
 }
+
 

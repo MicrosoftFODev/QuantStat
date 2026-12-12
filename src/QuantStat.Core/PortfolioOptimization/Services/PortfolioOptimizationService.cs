@@ -1,4 +1,4 @@
-﻿using QuantStat.Core.PortfolioOptimization.Models;
+using QuantStat.Core.PortfolioOptimization.Models;
 
 namespace QuantStat.Core.PortfolioOptimization.Services;
 
@@ -9,6 +9,7 @@ public sealed class PortfolioOptimizationService
     private readonly MaximumReturnOptimizer _maximumReturnOptimizer = new();
     private readonly MaximumSharpeOptimizer _maximumSharpeOptimizer = new();
     private readonly PortfolioMetricsCalculator _metricsCalculator = new();
+    private readonly EfficientFrontierOptimizer _efficientFrontierOptimizer = new();
 
     public PortfolioOptimizationResult Optimize(
         PortfolioReturnDataset dataset,
@@ -131,6 +132,15 @@ public sealed class PortfolioOptimizationService
             minimumWeights,
             maximumWeights);
 
+        IReadOnlyList<EfficientFrontierPoint> efficientFrontier =
+            _efficientFrontierOptimizer.Optimize(
+                dataset,
+                assets,
+                riskFreeRate,
+                minimumWeights,
+                maximumWeights,
+                currency: currency);
+
         // Comparison benchmark only: equal weights are not optimized
         // and are not subject to user-defined allocation constraints.
         double[] equalWeights = Enumerable
@@ -186,10 +196,14 @@ public sealed class PortfolioOptimizationService
                 maximumReturnWeights),
             EqualWeightBenchmark = CreatePortfolio(
                 "Equal Weight Benchmark",
-                equalWeights)
+                equalWeights),
+            EfficientFrontier = efficientFrontier
         };
     }
 }
+
+
+
 
 
 
