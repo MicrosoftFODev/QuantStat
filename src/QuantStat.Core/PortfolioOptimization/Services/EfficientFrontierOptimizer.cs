@@ -4,7 +4,6 @@ namespace QuantStat.Core.PortfolioOptimization.Services;
 
 public sealed class EfficientFrontierOptimizer
 {
-    private readonly TargetReturnOptimizer _targetReturnOptimizer = new();
     private readonly PortfolioMetricsCalculator _metricsCalculator = new();
     private readonly MinimumVarianceOptimizer _minimumVarianceOptimizer = new();
     private readonly MaximumReturnOptimizer _maximumReturnOptimizer = new();
@@ -39,13 +38,22 @@ public sealed class EfficientFrontierOptimizer
                 throw new ArgumentException($"Missing asset metadata for {symbol}.");
         }
 
+        int assetCount = dataset.Symbols.Count;
+
+        double[] lower = minimumWeights?.ToArray() ?? new double[assetCount];
+        double[] upper = maximumWeights?.ToArray()
+            ?? Enumerable.Repeat(1.0, assetCount).ToArray();
+
+        if (lower.Length != assetCount || upper.Length != assetCount)
+            throw new ArgumentException("Weight constraint dimensions are invalid.");
+
         double[] minimumVarianceWeights =
             _minimumVarianceOptimizer.Optimize(
                 dataset,
                 maxIterations,
                 tolerance,
-                minimumWeights,
-                maximumWeights);
+                lower,
+                upper);
 
         PortfolioMetrics minimumVarianceMetrics =
             _metricsCalculator.Calculate(
@@ -55,10 +63,7 @@ public sealed class EfficientFrontierOptimizer
                 currency);
 
         double[] maximumReturnWeights =
-            _maximumReturnOptimizer.Optimize(
-                dataset,
-                minimumWeights ?? Enumerable.Repeat(0.0, dataset.Symbols.Count).ToArray(),
-                maximumWeights ?? Enumerable.Repeat(1.0, dataset.Symbols.Count).ToArray());
+            _maximumReturnOptimizer.Optimize(dataset, lower, upper);
 
         PortfolioMetrics maximumReturnMetrics =
             _metricsCalculator.Calculate(
@@ -75,6 +80,16 @@ public sealed class EfficientFrontierOptimizer
 
         var points = new List<EfficientFrontierPoint>(pointCount);
 
+        // Construct the target-return QP once.
+        // Subsequent points update only the target-return constraint
+        // and warm-start from the preceding solution.
+        using var targetSolver = new OsqpPortfolioSolver(
+            dataset.AnnualizedCovarianceMatrix,
+            dataset.AnnualizedExpectedReturns,
+            lower,
+            upper,
+            hasTargetReturn: true);
+
         for (int i = 0; i < pointCount; i++)
         {
             double fraction = (double)i / (pointCount - 1);
@@ -82,22 +97,12 @@ public sealed class EfficientFrontierOptimizer
             double targetReturn =
                 minimumReturn + fraction * (maximumReturn - minimumReturn);
 
-            double[] weights;
-
-            if (i == 0)
+            double[] weights = i switch
             {
-                weights = minimumVarianceWeights;
-            }
-            else
-            {
-                weights = _targetReturnOptimizer.Optimize(
-                    dataset,
-                    targetReturn,
-                    maxIterations,
-                    tolerance,
-                    minimumWeights,
-                    maximumWeights);
-            }
+                0 => minimumVarianceWeights,
+                var index when index == pointCount - 1 => maximumReturnWeights,
+                _ => targetSolver.Solve(targetReturn)
+            };
 
             PortfolioMetrics metrics = _metricsCalculator.Calculate(
                 dataset,
@@ -129,4 +134,5 @@ public sealed class EfficientFrontierOptimizer
         return points;
     }
 }
+
 

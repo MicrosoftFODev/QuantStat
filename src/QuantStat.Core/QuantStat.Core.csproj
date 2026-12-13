@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="osqp-net" Version="1.0.0.2" />
+  </ItemGroup>
+
 </Project>
