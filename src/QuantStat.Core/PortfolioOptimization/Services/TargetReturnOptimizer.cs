@@ -1,4 +1,4 @@
-using QuantStat.Core.PortfolioOptimization.Models;
+﻿using QuantStat.Core.PortfolioOptimization.Models;
 
 namespace QuantStat.Core.PortfolioOptimization.Services;
 
@@ -31,8 +31,21 @@ public sealed class TargetReturnOptimizer
             expectedReturns.Length != n ||
             covariance.GetLength(0) != n ||
             covariance.GetLength(1) != n)
-        {
             throw new ArgumentException("Dataset dimensions are invalid.");
+
+        if (expectedReturns.Any(x => !double.IsFinite(x)))
+            throw new ArgumentException("Expected returns contain invalid values.");
+
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < n; j++)
+            {
+                if (!double.IsFinite(covariance[i, j]))
+                    throw new ArgumentException("Covariance matrix contains invalid values.");
+
+                if (Math.Abs(covariance[i, j] - covariance[j, i]) > 1e-10)
+                    throw new ArgumentException("Covariance matrix must be symmetric.");
+            }
         }
 
         double[] lower = minimumWeights?.ToArray() ?? new double[n];
@@ -42,6 +55,7 @@ public sealed class TargetReturnOptimizer
         if (lower.Length != n || upper.Length != n)
             throw new ArgumentException("Weight constraint dimensions are invalid.");
 
+        // Validate bounds and feasibility of the bounded simplex.
         double[] equalWeights = Enumerable.Repeat(1.0 / n, n).ToArray();
 
         _ = BoundedSimplexProjection.Project(equalWeights, lower, upper);
@@ -63,14 +77,170 @@ public sealed class TargetReturnOptimizer
                 "under the specified weight constraints.");
         }
 
-        using var solver = new OsqpPortfolioSolver(
-            covariance,
-            expectedReturns,
-            lower,
-            upper,
-            hasTargetReturn: true);
+        double covarianceNormSquared = 0;
 
-        return solver.Solve(targetReturnAnnual);
+        for (int i = 0; i < n; i++)
+        {
+            for (int j = 0; j < n; j++)
+                covarianceNormSquared += covariance[i, j] * covariance[i, j];
+        }
+
+        double[] weights = ProjectToConstraints(
+            equalWeights,
+            expectedReturns,
+            targetReturnAnnual,
+            lower,
+            upper);
+
+        if (covarianceNormSquared <= 1e-30)
+            return weights;
+
+        double stepSize = 1.0 / (2.0 * Math.Sqrt(covarianceNormSquared));
+
+        for (int iteration = 0; iteration < maxIterations; iteration++)
+        {
+            var gradient = new double[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                for (int j = 0; j < n; j++)
+                    gradient[i] += 2.0 * covariance[i, j] * weights[j];
+            }
+
+            var candidate = new double[n];
+
+            for (int i = 0; i < n; i++)
+                candidate[i] = weights[i] - stepSize * gradient[i];
+
+            double[] nextWeights = ProjectToConstraints(
+                candidate,
+                expectedReturns,
+                targetReturnAnnual,
+                lower,
+                upper);
+
+            double maxDifference = 0;
+
+            for (int i = 0; i < n; i++)
+            {
+                maxDifference = Math.Max(
+                    maxDifference,
+                    Math.Abs(nextWeights[i] - weights[i]));
+            }
+
+            weights = nextWeights;
+
+            if (maxDifference <= tolerance)
+                break;
+        }
+
+        double achievedReturn = Dot(weights, expectedReturns);
+
+        if (Math.Abs(achievedReturn - targetReturnAnnual) > 1e-9)
+            throw new InvalidOperationException(
+                "Target-return optimization did not converge to a feasible portfolio.");
+
+        return weights;
+    }
+
+    private static double[] ProjectToConstraints(
+        double[] values,
+        double[] expectedReturns,
+        double targetReturn,
+        double[] lower,
+        double[] upper)
+    {
+        int n = values.Length;
+        double returnNormSquared = expectedReturns.Sum(x => x * x);
+
+        if (returnNormSquared <= 1e-30)
+        {
+            if (Math.Abs(targetReturn) > 1e-10)
+                throw new ArgumentException("The requested return is infeasible.");
+
+            return BoundedSimplexProjection.Project(values, lower, upper);
+        }
+
+        // Dykstra's algorithm: bounded simplex intersected with
+        // the target-return hyperplane.
+        var simplexCorrection = new double[n];
+        var hyperplaneCorrection = new double[n];
+
+        double[] current = (double[])values.Clone();
+
+        const double projectionTolerance = 1e-12;
+
+        for (int iteration = 0; iteration < 20_000; iteration++)
+        {
+            var simplexInput = new double[n];
+
+            for (int i = 0; i < n; i++)
+                simplexInput[i] = current[i] + simplexCorrection[i];
+
+            double[] simplexProjection =
+                BoundedSimplexProjection.Project(simplexInput, lower, upper);
+
+            for (int i = 0; i < n; i++)
+                simplexCorrection[i] =
+                    simplexInput[i] - simplexProjection[i];
+
+            var hyperplaneInput = new double[n];
+
+            for (int i = 0; i < n; i++)
+                hyperplaneInput[i] =
+                    simplexProjection[i] + hyperplaneCorrection[i];
+
+            double returnDifference =
+                targetReturn - Dot(hyperplaneInput, expectedReturns);
+
+            double adjustment = returnDifference / returnNormSquared;
+
+            var next = new double[n];
+
+            for (int i = 0; i < n; i++)
+            {
+                next[i] =
+                    hyperplaneInput[i] + adjustment * expectedReturns[i];
+
+                hyperplaneCorrection[i] =
+                    hyperplaneInput[i] - next[i];
+            }
+
+            double difference = 0;
+
+            for (int i = 0; i < n; i++)
+            {
+                difference = Math.Max(
+                    difference,
+                    Math.Abs(next[i] - current[i]));
+            }
+
+            current = next;
+
+            bool boundsSatisfied = true;
+
+            for (int i = 0; i < n; i++)
+            {
+                if (current[i] < lower[i] - projectionTolerance ||
+                    current[i] > upper[i] + projectionTolerance)
+                {
+                    boundsSatisfied = false;
+                    break;
+                }
+            }
+
+            if (difference <= projectionTolerance &&
+                Math.Abs(current.Sum() - 1.0) <= projectionTolerance &&
+                Math.Abs(Dot(current, expectedReturns) - targetReturn)
+                    <= projectionTolerance &&
+                boundsSatisfied)
+            {
+                return current;
+            }
+        }
+
+        throw new InvalidOperationException(
+            "Could not project weights onto the target-return constraints.");
     }
 
     private static double CalculateExtremeReturn(
@@ -83,9 +253,7 @@ public sealed class TargetReturnOptimizer
         double remaining = 1.0 - weights.Sum();
 
         var order = Enumerable.Range(0, expectedReturns.Length)
-            .OrderBy(i => ascending
-                ? expectedReturns[i]
-                : -expectedReturns[i]);
+            .OrderBy(i => ascending ? expectedReturns[i] : -expectedReturns[i]);
 
         foreach (int i in order)
         {
