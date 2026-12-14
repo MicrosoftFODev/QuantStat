@@ -11,7 +11,7 @@ public sealed class FeasiblePortfolioSampler
         double riskFreeRateAnnual,
         IReadOnlyList<double> minimumWeights,
         IReadOnlyList<double> maximumWeights,
-        int sampleCount = 5000,
+        int sampleCount = 1000,
         int seed = 42,
         string currency = "USD")
     {
@@ -52,7 +52,8 @@ public sealed class FeasiblePortfolioSampler
             double[] weights = BoundedSimplexProjection.Project(
                 rawWeights,
                 minimumWeights,
-                maximumWeights);
+                maximumWeights,
+                maxBisectionIterations: 60);
 
             results.Add(new FeasiblePortfolioPoint
             {
@@ -67,3 +68,4 @@ public sealed class FeasiblePortfolioSampler
         return results;
     }
 }
+

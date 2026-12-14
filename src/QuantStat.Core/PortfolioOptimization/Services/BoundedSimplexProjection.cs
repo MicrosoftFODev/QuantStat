@@ -1,11 +1,12 @@
-﻿namespace QuantStat.Core.PortfolioOptimization.Services;
+namespace QuantStat.Core.PortfolioOptimization.Services;
 
 internal static class BoundedSimplexProjection
 {
     public static double[] Project(
         IReadOnlyList<double> values,
         IReadOnlyList<double> minimumWeights,
-        IReadOnlyList<double> maximumWeights)
+        IReadOnlyList<double> maximumWeights,
+        int maxBisectionIterations = 200)
     {
         ArgumentNullException.ThrowIfNull(values);
         ArgumentNullException.ThrowIfNull(minimumWeights);
@@ -42,13 +43,16 @@ internal static class BoundedSimplexProjection
             high = Math.Max(high, value - minimum);
         }
 
+        if (maxBisectionIterations <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maxBisectionIterations));
+
         const double feasibilityTolerance = 1e-12;
 
         if (minimumSum > 1.0 + feasibilityTolerance ||
             maximumSum < 1.0 - feasibilityTolerance)
             throw new ArgumentException("Weight constraints are infeasible: weights must sum to 100%.");
 
-        for (int iteration = 0; iteration < 200; iteration++)
+        for (int iteration = 0; iteration < maxBisectionIterations; iteration++)
         {
             double midpoint = low + (high - low) / 2.0;
             double sum = 0;
@@ -75,3 +79,4 @@ internal static class BoundedSimplexProjection
             .ToArray();
     }
 }
+
