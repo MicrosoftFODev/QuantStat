@@ -47,8 +47,8 @@ import './PortfolioPage.css'
 
 
 interface WeightBounds {
-  minimum: number
-  maximum: number
+  minimum: string
+  maximum: string
 }
 
 
@@ -412,12 +412,12 @@ function PortfolioPage() {
   function updateBound(
     symbol: string,
     field: keyof WeightBounds,
-    value: number,
+    value: string,
   ) {
     setBounds(current => {
       const existing = current[symbol] ?? {
-        minimum: 0,
-        maximum: 100,
+        minimum: '0',
+        maximum: '100',
       }
 
       return {
@@ -452,24 +452,48 @@ function PortfolioPage() {
       return
     }
 
-    const constraints = selectedAssets
-      .filter(asset => {
-        const item = bounds[asset.symbol]
+    const constraints = []
 
-        return item && (
-          item.minimum !== 0 ||
-          item.maximum !== 100
+    for (const asset of selectedAssets) {
+      const item = bounds[asset.symbol] ?? {
+        minimum: '0',
+        maximum: '100',
+      }
+
+      if (
+        item.minimum.trim() === '' ||
+        item.maximum.trim() === ''
+      ) {
+        setOptimizationError(
+          `Enter both minimum and maximum weights for ${asset.symbol}.`,
         )
-      })
-      .map(asset => {
-        const item = bounds[asset.symbol]
+        return
+      }
 
-        return {
+      const minimum = Number(item.minimum)
+      const maximum = Number(item.maximum)
+
+      if (
+        !Number.isFinite(minimum) ||
+        !Number.isFinite(maximum) ||
+        minimum < 0 ||
+        maximum > 100 ||
+        minimum > maximum
+      ) {
+        setOptimizationError(
+          `Invalid weight bounds for ${asset.symbol}. Minimum must be between 0 and maximum, and maximum must be between minimum and 100.`,
+        )
+        return
+      }
+
+      if (minimum !== 0 || maximum !== 100) {
+        constraints.push({
           symbol: asset.symbol,
-          minimumWeight: item.minimum / 100,
-          maximumWeight: item.maximum / 100,
-        }
-      })
+          minimumWeight: minimum / 100,
+          maximumWeight: maximum / 100,
+        })
+      }
+    }
 
     setOptimizationLoading(true)
     setOptimizationError(null)
@@ -740,8 +764,8 @@ function PortfolioPage() {
             <div className="portfolio-selected-list">
               {selectedAssets.map(asset => {
                 const item = bounds[asset.symbol] ?? {
-                  minimum: 0,
-                  maximum: 100,
+                  minimum: '0',
+                  maximum: '100',
                 }
 
                 return (
@@ -776,8 +800,8 @@ function PortfolioPage() {
                           suffix="%"
                           decimalScale={2}
                           minimum={0}
-                          maximum={item.maximum}
-                          onNumericValueChange={value =>
+                          maximum={100}
+                          onTextValueChange={value =>
                             updateBound(
                               asset.symbol,
                               'minimum',
@@ -794,9 +818,9 @@ function PortfolioPage() {
                           value={item.maximum}
                           suffix="%"
                           decimalScale={2}
-                          minimum={item.minimum}
+                          minimum={0}
                           maximum={100}
-                          onNumericValueChange={value =>
+                          onTextValueChange={value =>
                             updateBound(
                               asset.symbol,
                               'maximum',
@@ -815,7 +839,7 @@ function PortfolioPage() {
 
           <div className="portfolio-selection-footer">
             <span>
-              Long-only · Fully invested · No leverage
+              Long-only Â· Fully invested Â· No leverage
             </span>
 
             <button
@@ -889,7 +913,7 @@ function PortfolioPage() {
           <div>
             <strong>252 trading days per year</strong>
             <span>
-              Daily simple returns · Adjusted close · Annualized statistics
+              Daily simple returns Â· Adjusted close Â· Annualized statistics
             </span>
           </div>
 
@@ -978,8 +1002,8 @@ function PortfolioPage() {
 
               <p>
                 {response.observations.toLocaleString()} aligned
-                daily observations · {response.assets.length} assets
-                · {response.currency}
+                daily observations Â· {response.assets.length} assets
+                Â· {response.currency}
               </p>
             </div>
           </div>
@@ -1198,220 +1222,395 @@ function PortfolioPage() {
 
             <div className="portfolio-math-modal-content">
               <section className="portfolio-math-section">
-                <h3>1. Portfolio representation</h3>
+                <h3>1. Portfolio Representation and Constraints</h3>
                 <p>
-                  A portfolio is represented by a vector of asset
-                  weights. Each weight describes the proportion of
-                  the portfolio invested in an individual asset.
+                  A portfolio consists of n selected assets and a weight
+                  vector w. Each weight represents the fraction of total
+                  capital allocated to an asset.
                 </p>
 
                 <div className="portfolio-math-formula">
-                  w = (w₁, w₂, …, wₙ)ᵀ
+                  w = (w₁, w₂, ..., wₙ)ᵀ
                   <br />
-                  ∑ᵢ₌₁ⁿ wᵢ = 1
+                  Σᵢ wᵢ = 1
                   <br />
-                  wᵢ ≥ 0, for all i
+                  lᵢ ≤ wᵢ ≤ hᵢ
                 </div>
 
                 <p>
-                  The weights must sum to 100%. The non-negative
-                  weights enforce a long-only portfolio, meaning
-                  short selling is not permitted.
+                  The portfolio is fully invested and long-only. Each
+                  asset can have an individual minimum allocation lᵢ and
+                  maximum allocation hᵢ. The default bounds are 0% and
+                  100%.
+                </p>
+
+                <div className="portfolio-math-formula">
+                  Σᵢ lᵢ ≤ 1
+                  <br />
+                  Σᵢ hᵢ ≥ 1
+                </div>
+
+                <p>
+                  These conditions ensure that the allocation bounds
+                  collectively permit a fully invested portfolio.
+                  All optimized strategies and the efficient frontier
+                  respect these constraints. The equal-weight benchmark
+                  is a separate comparison and does not apply the
+                  user-defined bounds.
                 </p>
               </section>
 
               <section className="portfolio-math-section">
-                <h3>2. Expected return and portfolio risk</h3>
+                <h3>2. Historical Returns and Data Alignment</h3>
                 <p>
-                  Let μ represent the vector of annualized expected
-                  asset returns and Σ the annualized covariance
-                  matrix of asset returns.
+                  QuantStat uses historical adjusted closing prices.
+                  For asset i, the daily simple return is:
                 </p>
 
                 <div className="portfolio-math-formula">
-                  Expected portfolio return:
+                  rᵢ,ₜ = (Pᵢ,ₜ − Pᵢ,ₜ₋₁) / Pᵢ,ₜ₋₁
+                </div>
+
+                <p>
+                  Prices are organized by date across the selected
+                  assets. Return observations are retained only when
+                  every selected asset has valid prices at both
+                  adjacent dates in the aligned date sequence.
+                  This ensures that covariance estimates use
+                  observations from the same dates.
+                </p>
+
+                <p>
+                  The calculations require at least two complete
+                  daily return observations. Invalid or non-positive
+                  prices are excluded.
+                </p>
+              </section>
+
+              <section className="portfolio-math-section">
+                <h3>3. Expected Return and Covariance Estimation</h3>
+                <p>
+                  Let T denote the number of complete daily return
+                  observations and D the number of trading days
+                  per year (252 by default).
+                </p>
+
+                <div className="portfolio-math-formula">
+                  Daily mean return:
                   <br />
+                  r̄ᵢ = (1 / T) Σₜ rᵢ,ₜ
+                  <br /><br />
+                  Annual expected return:
+                  <br />
+                  μᵢ = D × r̄ᵢ
+                  <br /><br />
+                  Annual covariance:
+                  <br />
+                  Σᵢⱼ = [D / (T − 1)] Σₜ
+                  (rᵢ,ₜ − r̄ᵢ)(rⱼ,ₜ − r̄ⱼ)
+                </div>
+
+                <p>
+                  The expected return estimate uses the arithmetic
+                  daily mean multiplied by the annual trading-day
+                  count. The covariance matrix uses sample covariance
+                  of daily returns, multiplied by the same count.
+                  Annual volatility is therefore the daily standard
+                  deviation multiplied by √D.
+                </p>
+
+                <div className="portfolio-math-formula">
+                  σᵢ,annual = √D × σᵢ,daily
+                </div>
+
+                <p>
+                  These are historical estimates based on the
+                  selected date range. They are not forecasts or
+                  guarantees of future performance.
+                </p>
+              </section>
+
+              <section className="portfolio-math-section">
+                <h3>4. Portfolio Return and Risk</h3>
+                <p>
+                  Let μ be the vector of annual expected asset
+                  returns and Σ the annual covariance matrix.
+                  Portfolio expected return is:
+                </p>
+
+                <div className="portfolio-math-formula">
                   μₚ = wᵀμ
-                  <br /><br />
-                  Portfolio variance:
-                  <br />
+                </div>
+
+                <p>
+                  Portfolio variance and volatility are calculated
+                  using the covariance matrix:
+                </p>
+
+                <div className="portfolio-math-formula">
                   σₚ² = wᵀΣw
-                  <br /><br />
-                  Portfolio volatility:
                   <br />
                   σₚ = √(wᵀΣw)
                 </div>
 
                 <p>
-                  Expected return is the weighted average of asset
-                  returns. Risk accounts not only for each asset's
-                  volatility, but also for how asset returns move
-                  together. This is why covariance matters when
-                  diversifying a portfolio.
+                  The covariance terms account for how assets move
+                  together. Consequently, portfolio risk is not
+                  simply the weighted average of individual asset
+                  volatilities.
+                </p>
+
+                <h4>Sharpe Ratio</h4>
+                <div className="portfolio-math-formula">
+                  Sharpe = (μₚ − r_f) / σₚ
+                </div>
+                <p>
+                  The annual risk-free rate r_f is supplied in the
+                  optimization settings. The Sharpe ratio measures
+                  annual expected excess return per unit of annual
+                  volatility. When portfolio volatility is
+                  effectively zero, the implementation returns zero.
                 </p>
               </section>
 
               <section className="portfolio-math-section">
-                <h3>3. Optimization strategies</h3>
+                <h3>5. Portfolio Optimization Strategies</h3>
 
-                <h4>Equal Weight</h4>
+                <h4>Equal Weight Benchmark</h4>
                 <div className="portfolio-math-formula">
-                  wᵢ = 1 / N
+                  wᵢ = 1 / n
                 </div>
                 <p>
-                  Allocates the same proportion to every selected
-                  asset. It serves as a benchmark for comparison
-                  and does not apply the user-defined allocation
-                  bounds.
-                </p>
-
-                <h4>Maximum Sharpe Ratio</h4>
-                <div className="portfolio-math-formula">
-                  Maximize: (wᵀμ − rᶠ) / √(wᵀΣw)
-                </div>
-                <p>
-                  Finds the portfolio with the highest expected
-                  excess return per unit of volatility. The risk-free
-                  rate rᶠ is the annual rate supplied in the
-                  optimization settings.
+                  Allocates capital equally across all selected
+                  assets. It is a comparison benchmark, not an
+                  optimized solution, and is not subject to
+                  user-defined allocation bounds.
                 </p>
 
                 <h4>Minimum Variance</h4>
                 <div className="portfolio-math-formula">
                   Minimize: wᵀΣw
+                  <br /><br />
+                  Subject to:
+                  <br />
+                  Σᵢ wᵢ = 1
+                  <br />
+                  lᵢ ≤ wᵢ ≤ hᵢ
                 </div>
                 <p>
-                  Finds the allocation with the lowest estimated
-                  portfolio variance, based on the historical
-                  covariance between selected assets.
+                  Finds an allocation that minimizes estimated
+                  annual portfolio variance while respecting the
+                  investment constraints.
+                </p>
+
+                <h4>Maximum Sharpe Ratio</h4>
+                <div className="portfolio-math-formula">
+                  Maximize: (wᵀμ − r_f) / √(wᵀΣw)
+                  <br /><br />
+                  Subject to:
+                  <br />
+                  Σᵢ wᵢ = 1
+                  <br />
+                  lᵢ ≤ wᵢ ≤ hᵢ
+                </div>
+                <p>
+                  Finds an allocation that maximizes estimated
+                  excess return per unit of volatility under the
+                  same portfolio constraints.
                 </p>
 
                 <h4>Maximum Expected Return</h4>
                 <div className="portfolio-math-formula">
                   Maximize: wᵀμ
-                </div>
-                <p>
-                  Allocates capital to maximize estimated annual
-                  expected return while respecting the portfolio
-                  constraints. It does not directly minimize risk
-                  or maximize risk-adjusted performance.
-                </p>
-              </section>
-
-              <section className="portfolio-math-section">
-                <h3>4. Portfolio constraints</h3>
-                <div className="portfolio-math-formula">
-                  ∑ᵢ₌₁ⁿ wᵢ = 1
+                  <br /><br />
+                  Subject to:
                   <br />
-                  wᵢ ≥ 0
+                  Σᵢ wᵢ = 1
                   <br />
-                  wᵢ minimum ≤ wᵢ ≤ wᵢ maximum
+                  lᵢ ≤ wᵢ ≤ hᵢ
                 </div>
                 <p>
-                  The optimized portfolios are fully invested and
-                  long-only. Where specified, each asset's minimum
-                  and maximum allocation limits are applied
-                  individually. The constraints must also be
-                  collectively feasible: minimum allocations cannot
-                  exceed 100%, and maximum allocations must allow
-                  the portfolio to reach 100%.
-                </p>
-                <p>
-                  The Equal Weight portfolio is an unconstrained
-                  comparison benchmark and is not subject to
-                  user-defined allocation bounds.
+                  Maximizes estimated annual expected return.
+                  The implementation starts at the minimum
+                  allocations and distributes the remaining
+                  capital in descending order of expected asset
+                  return, up to each asset's maximum allocation.
                 </p>
               </section>
 
               <section className="portfolio-math-section">
-                <h3>5. Historical data and annualization</h3>
+                <h3>6. Efficient Frontier</h3>
                 <p>
-                  The calculations use historical adjusted closing
-                  prices. Daily simple returns are calculated for
-                  each asset:
-                </p>
-
-                <div className="portfolio-math-formula">
-                  rᵢ,ₜ = (Pᵢ,ₜ / Pᵢ,ₜ₋₁) − 1
-                </div>
-
-                <p>
-                  Returns are aligned by date so that covariance
-                  calculations use matching observations. Daily
-                  estimates are annualized using 252 trading days:
-                </p>
-
-                <div className="portfolio-math-formula">
-                  Annual expected return = 252 × daily mean return
-                  <br /><br />
-                  Annual covariance = 252 × daily covariance
-                  <br /><br />
-                  Annual volatility = √252 × daily standard deviation
-                </div>
-
-                <p>
-                  These are historical estimates. They describe
-                  the selected observation period and should not
-                  be interpreted as guaranteed future performance.
-                </p>
-              </section>
-
-              <section className="portfolio-math-section">
-                <h3>6. Value at Risk and Expected Shortfall</h3>
-                <p>
-                  Value at Risk (VaR) estimates a loss threshold
-                  for a chosen confidence level. Expected Shortfall
-                  (ES) estimates the average loss in the tail beyond
-                  that threshold.
-                </p>
-
-                <div className="portfolio-math-formula">
-                  VaR at confidence level α: loss quantile
-                  <br /><br />
-                  ES at confidence level α: expected tail loss beyond VaR
-                </div>
-
-                <p>
-                  QuantStat uses a parametric normal-distribution
-                  approach with a one-year horizon for these
-                  estimates. The results depend on the estimated
-                  portfolio return and volatility and on the
-                  normality assumption.
-                </p>
-              </section>
-
-              <section className="portfolio-math-section">
-                <h3>7. Efficient Frontier</h3>
-                <p>
-                  The Efficient Frontier describes portfolios
-                  offering the lowest possible risk for each
-                  attainable expected return, or equivalently the
-                  highest expected return for each level of risk.
+                  The efficient frontier represents minimum-variance
+                  portfolios for a sequence of attainable target
+                  expected returns.
                 </p>
 
                 <div className="portfolio-math-formula">
                   Minimize: wᵀΣw
+                  <br /><br />
+                  Subject to:
                   <br />
-                  Subject to: wᵀμ = target return
+                  wᵀμ = R*
                   <br />
-                  ∑ᵢ₌₁ⁿ wᵢ = 1
+                  Σᵢ wᵢ = 1
                   <br />
-                  Subject to the allocation constraints
+                  lᵢ ≤ wᵢ ≤ hᵢ
                 </div>
 
                 <p>
-                  This is a separate risk-return analysis, not an
-                  additional portfolio strategy. The Efficient
-                  Frontier is not currently calculated or displayed
-                  by this page.
+                  The minimum-variance portfolio establishes the
+                  lower return endpoint. The maximum-return
+                  portfolio establishes the upper endpoint.
+                  QuantStat samples 50 evenly spaced target
+                  returns between these endpoints and solves
+                  a minimum-variance problem for each target.
+                </p>
+
+                <p>
+                  The frontier is a separate risk-return analysis,
+                  not an additional allocation strategy. The
+                  maximum Sharpe and minimum-variance portfolios
+                  are also identified on the chart.
+                </p>
+              </section>
+
+              <section className="portfolio-math-section">
+                <h3>7. Value at Risk and Expected Shortfall</h3>
+                <p>
+                  QuantStat calculates parametric normal
+                  Value at Risk (VaR) and Expected Shortfall (ES)
+                  at 95% and 99% confidence levels, using a
+                  one-year horizon.
+                </p>
+
+                <div className="portfolio-math-formula">
+                  Portfolio mean: μₚ = wᵀμ
+                  <br />
+                  Portfolio volatility: σₚ = √(wᵀΣw)
+                  <br /><br />
+                  VaRₚ = −μₚ + σₚ Φ⁻¹(p)
+                  <br /><br />
+                  ESₚ = −μₚ + σₚ φ(Φ⁻¹(p)) / (1 − p)
+                </div>
+
+                <p>
+                  Here, Φ⁻¹ is the inverse standard normal
+                  cumulative distribution function and φ is the
+                  standard normal probability density function.
+                  The confidence level p is 0.95 or 0.99.
+                </p>
+
+                <p>
+                  VaR estimates a loss threshold at the selected
+                  confidence level. Expected Shortfall estimates
+                  the average loss beyond that threshold under
+                  the same normal-distribution model.
+                </p>
+
+                <p>
+                  These are model-based estimates, not historical
+                  quantiles. Their interpretation depends on the
+                  normality assumption and the annualized return
+                  and covariance estimates.
+                </p>
+              </section>
+
+              <section className="portfolio-math-section">
+                <h3>8. Numerical Methods and Feasible Portfolios</h3>
+
+                <h4>Minimum Variance Optimization</h4>
+                <p>
+                  Uses projected gradient descent. The objective
+                  gradient is:
+                </p>
+                <div className="portfolio-math-formula">
+                  ∇(wᵀΣw) = 2Σw
+                </div>
+                <p>
+                  Each update is projected back onto the
+                  feasible bounded simplex.
+                </p>
+
+                <h4>Maximum Sharpe Optimization</h4>
+                <p>
+                  Uses projected gradient ascent with backtracking
+                  line search. It evaluates multiple starting
+                  allocations, including the projected equal-weight
+                  allocation and individual-asset starting points.
+                  The gradient of the Sharpe objective is:
+                </p>
+                <div className="portfolio-math-formula">
+                  a = μ − r_f 1
+                  <br />
+                  S(w) = (aᵀw) / σₚ
+                  <br /><br />
+                  ∇ᵢS(w) = aᵢ / σₚ
+                  <br />
+                  − (aᵀw)(Σw)ᵢ / σₚ³
+                </div>
+
+                <h4>Target-Return Optimization</h4>
+                <p>
+                  Each frontier point uses projected gradient
+                  descent to minimize variance. Dykstra's algorithm
+                  projects candidate allocations onto the
+                  intersection of the bounded simplex and the
+                  target-return hyperplane.
+                </p>
+
+                <h4>Bounded Simplex Projection</h4>
+                <p>
+                  The projection enforces the full-investment
+                  condition and individual allocation bounds:
+                </p>
+                <div className="portfolio-math-formula">
+                  wᵢ = clamp(vᵢ − λ, lᵢ, hᵢ)
+                  <br />
+                  Σᵢ wᵢ = 1
+                </div>
+                <p>
+                  The threshold λ is found numerically by
+                  bisection.
+                </p>
+
+                <h4>Feasible Portfolio Sampling</h4>
+                <p>
+                  The risk-return comparison cloud is generated
+                  from random allocations. Raw weights are sampled
+                  from a uniform Dirichlet distribution:
+                </p>
+                <div className="portfolio-math-formula">
+                  Xᵢ ~ Exponential(1)
+                  <br />
+                  vᵢ = Xᵢ / Σⱼ Xⱼ
+                  <br />
+                  w = ProjectBoundedSimplex(v)
+                </div>
+                <p>
+                  The default sample count is 5,000 portfolios.
+                  Each allocation is projected onto the same
+                  bounded simplex before its metrics are
+                  calculated. These samples illustrate feasible
+                  allocations; they are not optimization results
+                  or the efficient frontier.
+                </p>
+
+                <p>
+                  The numerical optimizers use iterative stopping
+                  criteria and configured iteration limits.
+                  Their results are numerical solutions and the
+                  implementation does not provide a formal
+                  global-optimality guarantee for every strategy.
                 </p>
               </section>
 
               <div className="portfolio-math-disclaimer">
-                <strong>Important:</strong> Optimization results
-                depend on historical estimates and model assumptions.
-                They are mathematical outputs, not guarantees of
-                future returns.
+                <strong>Important:</strong> All results depend on
+                historical data, estimated parameters, model
+                assumptions, and numerical optimization. They
+                are analytical outputs, not guarantees of future
+                returns or investment outcomes.
               </div>
             </div>
           </section>
