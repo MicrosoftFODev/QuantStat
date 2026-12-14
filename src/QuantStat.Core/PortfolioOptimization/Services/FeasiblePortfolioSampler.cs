@@ -11,7 +11,7 @@ public sealed class FeasiblePortfolioSampler
         double riskFreeRateAnnual,
         IReadOnlyList<double> minimumWeights,
         IReadOnlyList<double> maximumWeights,
-        int sampleCount = 1000,
+        int sampleCount = 100,
         int seed = 42,
         string currency = "USD")
     {
@@ -21,6 +21,8 @@ public sealed class FeasiblePortfolioSampler
 
         if (sampleCount <= 0)
             throw new ArgumentOutOfRangeException(nameof(sampleCount));
+
+        sampleCount = Math.Min(sampleCount, 100);
 
         int assetCount = dataset.Symbols.Count;
 
@@ -68,4 +70,3 @@ public sealed class FeasiblePortfolioSampler
         return results;
     }
 }
-
